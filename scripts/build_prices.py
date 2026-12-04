@@ -86,6 +86,12 @@ def main() -> None:
         ret = float(row["ret"].iloc[0]) if len(row) else float("nan")
         known.append((sid, day, what, ret))
         print(f"known event {sid} {day} ({what}): adjusted return {ret:+.2%}")
+    for sid, day, what in cfg["adjustment"].get("demerger_checks", []):
+        row = panel[(panel["stock_id"] == sid) & (panel["date"] == pd.Timestamp(day))]
+        ret = float(row["ret"].iloc[0]) if len(row) else float("nan")
+        listed = ((ca_events["stock_id"] == sid) & (ca_events["kind"] == "demerger")).any()
+        print(f"demerger check {sid} {day} ({what}): adjusted return {ret:+.2%}; "
+              f"demerger in NSE list: {'yes' if listed else 'NO - check ca_review.csv / purpose text'}")
     failed_known = [k for k in known if not abs(k[3]) < 0.15]
     if failed_known:
         raise SystemExit(f"known events not adjusted correctly: {failed_known} (nothing written)")

@@ -13,9 +13,13 @@ factor_t comes from, in order of precedence:
    stock's first trading day on or after the ex-date, and only if it moves the
    price jump towards zero. An event that does not show up in prices (e.g. a
    rescheduled ex-date listed twice) is reported, not applied.
-2. NSE's own PREVCLOSE, where it differs from the last close and no listed event
-   explains it (NSE resets the base price after demergers and some schemes).
-3. Otherwise 1.
+2. A listed demerger: if the price falls on the stock's first trading day on or
+   after the ex-date, that day's return is set to zero. The fall is value passed
+   to holders as shares of the new company, not a loss; the market's move on
+   that one day is lost, which is small next to a typical demerger gap.
+3. NSE's own PREVCLOSE, where it differs from the last close and no listed event
+   explains it.
+4. Otherwise 1.
 
 Every factor considered is returned in an audit table with its source. Cash
 dividends are not adjusted: returns are price returns.
@@ -31,7 +35,8 @@ def add_adjusted_returns(panel: pd.DataFrame, ca_events: pd.DataFrame | None = N
                          max_abs_return: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Add ``ret`` and backward-adjusted ``adj_close``.
 
-    ``ca_events``: columns ``id_col``, ex_date, factor (already mapped to stable ids).
+    ``ca_events``: columns ``id_col``, ex_date, factor, and optionally kind; rows with
+    kind == "demerger" (factor NaN) are handled as described above.
     Returns (panel, audit, suspects):
       audit    every non-unit factor considered, with source and whether it was applied
       suspects non-first-day |ret| > max_abs_return after adjustment (kept, for review)
@@ -47,7 +52,22 @@ def add_adjusted_returns(panel: pd.DataFrame, ca_events: pd.DataFrame | None = N
 
     # 1. listed corporate actions, mapped to the first traded day on/after the ex-date
     ca_factor = pd.Series(1.0, index=p.index)
-    audit_rows = []
+    audit_rows: list[dict] = []
+    demerged = pd.Series(False, index=p.index)
+    if ca_events is not None and len(ca_events):
+        kinds = ca_events["kind"] if "kind" in ca_events else pd.Series("", index=ca_events.index)
+        dm = ca_events[kinds == "demerger"][[id_col, "ex_date"]].sort_values("ex_date")
+        if len(dm):
+            rows_dm = p[[id_col, "date", "last_date"]].reset_index().sort_values("date")
+            hit_dm = pd.merge_asof(dm, rows_dm, left_on="ex_date", right_on="date", by=id_col, direction="forward")
+            hit_dm = hit_dm[hit_dm["index"].notna() & (hit_dm["last_date"] < hit_dm["ex_date"])]
+            for idx in hit_dm["index"].astype(int).unique():
+                ratio = p.at[idx, "close"] / p.at[idx, "last_close"]
+                applied = ratio < 1.0
+                demerged.at[idx] = applied
+                audit_rows.append({id_col: p.at[idx, id_col], "date": p.at[idx, "date"], "factor": ratio,
+                                   "source": "demerger_neutralised", "applied": bool(applied), "raw_ratio": ratio})
+        ca_events = ca_events[kinds != "demerger"]
     if ca_events is not None and len(ca_events):
         ev = ca_events[[id_col, "ex_date", "factor"]].sort_values("ex_date")
         rows = p[[id_col, "date", "last_date"]].reset_index().sort_values("date")
@@ -69,7 +89,7 @@ def add_adjusted_returns(panel: pd.DataFrame, ca_events: pd.DataFrame | None = N
 
     # 2. NSE base-price resets not explained by a listed action
     nse_ratio = p["prev_close"] / p["last_close"]
-    nse_reset = ~first & ((nse_ratio - 1).abs() > tolerance) & (ca_factor == 1.0)
+    nse_reset = ~first & ((nse_ratio - 1).abs() > tolerance) & (ca_factor == 1.0) & ~demerged
     factor = ca_factor.where(~nse_reset, nse_ratio)
     for idx in p.index[nse_reset]:
         audit_rows.append({id_col: p.at[idx, id_col], "date": p.at[idx, "date"], "factor": float(nse_ratio[idx]),
@@ -77,6 +97,7 @@ def add_adjusted_returns(panel: pd.DataFrame, ca_events: pd.DataFrame | None = N
                            "raw_ratio": float(p.at[idx, "close"] / p.at[idx, "last_close"])})
 
     p["ret"] = p["close"] / (p["last_close"] * factor) - 1.0
+    p.loc[demerged, "ret"] = 0.0
     p.loc[first, "ret"] = np.nan
 
     # Backward adjustment: adj_close_t = close_T / prod_{s=t+1..T}(1 + ret_s)

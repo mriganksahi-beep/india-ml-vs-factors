@@ -27,6 +27,11 @@ adjustment:
     - [INFY, "2018-09-04", "bonus 1:1"]
     - [TCS, "2018-05-31", "bonus 1:1"]
     - [IRCTC, "2021-10-28", "split 10 -> 2"]
+  # Known demergers: reported, not enforced (NSE's list may describe them differently).
+  demerger_checks:
+    - [RAYMOND, "2025-05-14", "Raymond Realty demerger"]
+    - [ABFRL, "2025-05-22", "Aditya Birla Lifestyle Brands demerger"]
+    - [VEDL, "2026-04-30", "Vedanta demerger"]
 
 membership:
   index_name: "NIFTY 500"

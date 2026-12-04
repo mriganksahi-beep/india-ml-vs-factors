@@ -79,3 +79,16 @@ def test_non_positive_price_raises():
     s.loc[1, "close"] = 0.0
     with pytest.raises(ValueError, match="non-positive"):
         add_adjusted_returns(s, None)
+
+
+def test_demerger_drop_is_not_a_loss():
+    # Like Raymond, May 2025: price falls ~65% on the demerger ex-date.
+    s = _stock([1560.0, 1564.3, 551.2, 560.0], [1550.0, 1560.0, 1564.3, 551.2],
+               ["2025-05-12", "2025-05-13", "2025-05-14", "2025-05-15"])
+    ev = pd.DataFrame({"stock_id": ["S"], "ex_date": pd.to_datetime(["2025-05-14"]),
+                       "factor": [np.nan], "kind": ["demerger"]})
+    out, audit, suspects = add_adjusted_returns(s, ev)
+    assert out.loc[2, "ret"] == 0.0
+    assert out.loc[3, "ret"] == pytest.approx(560.0 / 551.2 - 1)
+    assert suspects.empty
+    assert audit["source"].tolist() == ["demerger_neutralised"]
