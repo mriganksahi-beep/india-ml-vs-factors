@@ -20,8 +20,21 @@ relative to the old share, so the pre-event close is multiplied by the factor:
 
 Demergers have no ratio in the text; they are returned with kind "demerger"
 and handled in adjust.py (the ex-date price drop is treated as value passed to
-holders). Not adjusted, and reported: rights issues (price not fully stated)
-and other schemes. Their residual effect shows up in the return-suspect review.
+holders). Not adjusted, and reported: rights issues (price not fully stated),
+bonus debentures / bonus preference shares (no change in the equity share
+count) and other schemes. Their residual effect shows up in the return-suspect
+review.
+
+Two cases are resolved against prices instead of text alone (kind
+"price_matched", with a short list of candidate factors; adjust.py applies the
+one candidate that matches the ex-date price move, or none):
+
+* truncated text, e.g. "FV SPLIT FROM RS10 TO RS" or "AGM/DIV-RS 29.50/BONUS";
+* one ex-date listed with two readings of the same action, e.g.
+  "FV SPLIT FRM RS10 TO RS5" in one file and "... TO RS2" in a later one.
+
+A bonus and a split listed as two rows for the same ex-date are combined
+(e.g. Bajaj Finserv 2022: "BONUS 1:1" and "FV SPLT FRM RS 5 TO RE 1" -> 0.1).
 """
 from __future__ import annotations
 
@@ -36,10 +49,20 @@ _NUM = r"(\d+(?:\.\d+)?)"
 # Purposes are matched with spaces removed, because NSE writes the same action as
 # "FV SPLIT RS.10 TO RS.2", "FVSPLT FRM RS 10 TO RE 1" and "BON1:1/FVSPLTFRMRS5TORS2".
 BONUS = re.compile(rf"BON(?:US)?(?:ISSUE)?[^0-9]{{0,6}}{_NUM}:{_NUM}")
-FV_CHANGE = re.compile(
-    rf"(?:FVSPLIT|FVSPLT|FVSPL|SPLIT|SPLT|SUB-?DIVISION|SUB-?DIV|CONSOLIDATION|CONSOL)"
-    rf"[^0-9]{{0,40}}?{_NUM}[^0-9]{{0,12}}?TO[^0-9]{{0,6}}?{_NUM}")
-MENTIONS_PRICE_ACTION = re.compile(r"BONUS|BON\d|SPLIT|SPLT|SUB-?DIV|CONSOL")
+# "SPL" alone is NSE shorthand for split ("BON 1:1/SPL RS10 TO RS2"), but "SPL DIV" /
+# "SPLDV" is a special dividend, hence the look-ahead. Every split pattern also
+# needs "<number> TO <number>", which a dividend text does not have. A bare "FV" is
+# not a split word: "PART REDM FV 600 TO 200" is a bond redemption.
+_FV_WORDS = (r"(?:FVSPLIT|FVSPLT|FVSPL|FVS|SPLIT|SPLT|SPL(?!D)|SUB-?DIVISION|SUB-?DIV"
+             r"|CONSOLIDATION|CONSOL)")
+FV_CHANGE = re.compile(rf"{_FV_WORDS}[^0-9]{{0,40}}?{_NUM}[^0-9]{{0,12}}?TO[^0-9]{{0,6}}?{_NUM}")
+# Text cut off after the old face value: "FV SPLIT FROM RS10 TO RS", "FV SPLT FRM RS 10/- TO RS"
+FV_TRUNCATED = re.compile(rf"{_FV_WORDS}[^0-9]{{0,40}}?{_NUM}[^0-9]{{0,12}}?TO[^0-9]*$")
+# "BONUS" with no ratio anywhere after it: "AGM/DIV-RS 29.50/BONUS"
+BONUS_NO_RATIO = re.compile(r"BON(?:US)?(?!.*\d:\d)")
+# Bonus debentures, preference shares and DVR shares do not change the ordinary share count.
+BONUS_NOT_EQUITY = re.compile(r"BON(?:US)?[^0-9]{0,6}(?:DEB|NCRPS|NCD|PREF|RPS)|BON(?:US)?\d*DVR")
+MENTIONS_PRICE_ACTION = re.compile(r"BONUS|BON\d|SPLIT|SPLT|SPL(?!D)|FVS|SUB-?DIV|CONSOL")
 DEMERGER = re.compile(r"DE-?MERGER")
 NOT_ADJUSTED = re.compile(r"RIGHTS|SCHEME|SCHME|ARRANGEMENT|ARRANGMNT|AMALGAMATION|ACQUISITION")
 
@@ -56,6 +79,8 @@ def parse_purpose(purpose: str) -> tuple[float | None, str]:
     the ratio could not be read: needs review).
     """
     text = _compact(purpose)
+    if BONUS_NOT_EQUITY.search(text):
+        return None, "not_adjusted"
     factor, kinds = 1.0, []
     m = BONUS.search(text)
     if m:
@@ -69,6 +94,8 @@ def parse_purpose(purpose: str) -> tuple[float | None, str]:
         if old > 0 and new > 0 and old != new:
             factor *= new / old
             kinds.append("fv_change")
+    if "fv_change" not in kinds and FV_TRUNCATED.search(text):
+        return None, "unparsed"         # e.g. "BON1:1/FVSPLTFRMRS5TORS": split ratio cut off
     if kinds:
         return factor, "+".join(kinds)
     if DEMERGER.search(text):
@@ -78,6 +105,32 @@ def parse_purpose(purpose: str) -> tuple[float | None, str]:
     if NOT_ADJUSTED.search(text):
         return None, "not_adjusted"
     return None, "not_price_action"
+
+
+# Face values in use on NSE, and common bonus ratios (a new shares for b held).
+STANDARD_FACE_VALUES = (10.0, 5.0, 2.0, 1.0)
+STANDARD_BONUS_RATIOS = ((1, 1), (1, 2), (2, 1), (1, 3), (3, 1), (1, 4), (4, 1), (1, 5),
+                         (2, 3), (3, 2), (3, 4), (1, 10))
+
+
+def candidate_factors(purpose: str) -> list[float]:
+    """Possible factors for a price-action text whose ratio is cut off; [] if none apply.
+
+    Only used for texts parse_purpose calls "unparsed". The ex-date price move
+    picks among them in adjust.py; with no clear match nothing is applied.
+    """
+    text = _compact(purpose)
+    m = FV_TRUNCATED.search(text)
+    if m:
+        old = float(m.group(1))
+        if old not in STANDARD_FACE_VALUES:      # e.g. ETF units with a face value of 126.18
+            return []
+        b = BONUS.search(text)
+        bonus = float(b.group(2)) / (float(b.group(1)) + float(b.group(2))) if b else 1.0
+        return [bonus * new / old for new in STANDARD_FACE_VALUES if new < old]
+    if BONUS_NO_RATIO.search(text) and not BONUS_NOT_EQUITY.search(text):
+        return [b / (a + b) for a, b in STANDARD_BONUS_RATIOS]
+    return []
 
 
 # NSE has written dates as 03/05/2016, 03-05-2016, 03-MAY-2016 and (from late 2025) 2016-05-03.
@@ -167,12 +220,62 @@ def read_bc_files(pr_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     return out, pd.DataFrame(unaligned, columns=["source", "line"])
 
 
+def _format_candidates(values) -> str:
+    return ";".join(f"{v:.6g}" for v in sorted(set(round(float(v), 6) for v in values)))
+
+
+def _components(purpose: str, kind: str) -> list[float]:
+    """The bonus or the split factor inside a combined purpose text."""
+    text = _compact(purpose)
+    if kind == "bonus":
+        m = BONUS.search(text)
+        return [float(m.group(2)) / (float(m.group(1)) + float(m.group(2)))] if m else []
+    m = FV_CHANGE.search(text)
+    return [float(m.group(2)) / float(m.group(1))] if m else []
+
+
+def _resolve_same_day(group: pd.DataFrame) -> dict:
+    """One event from all factor rows listed for one symbol and ex-date.
+
+    * one distinct (factor, kind): that factor;
+    * a combined bonus+split row listed next to its own parts: the combined row;
+    * distinct kinds that do not overlap (a bonus row and a split row): their product;
+    * otherwise (two readings of the same action): kind "price_matched" with the
+      distinct factors as candidates.
+    """
+    distinct = group.drop_duplicates(["factor_r", "kind"]).sort_values("source")
+    first_seen = group["source"].min()
+    if len(distinct) == 1:
+        r = distinct.iloc[0]
+        return {"factor": r["factor"], "kind": r["kind"], "purpose": r["purpose"],
+                "first_seen": first_seen, "candidates": ""}
+    # A combined row ("BON 2:1/FVSPLIT RS2TORE1") listed next to its own parts
+    # ("BONUS 2:1", "FVSPLT FRM RS 2 TO RE 1") is one action: keep the combined row.
+    combined = distinct[distinct["kind"] == "bonus+fv_change"]
+    singles = distinct[distinct["kind"] != "bonus+fv_change"]
+    if len(combined) == 1 and len(singles) and all(
+            any(abs(f - c) < 1e-6 for c in _components(combined["purpose"].iloc[0], k))
+            for f, k in zip(singles["factor"], singles["kind"])):
+        r = combined.iloc[0]
+        return {"factor": r["factor"], "kind": r["kind"], "purpose": " | ".join(distinct["purpose"]),
+                "first_seen": first_seen, "candidates": ""}
+    parts = [set(k.split("+")) for k in distinct["kind"]]
+    disjoint = sum(len(p) for p in parts) == len(set().union(*parts))
+    if disjoint:
+        kind = "+".join(k for k in ("bonus", "fv_change") if any(k in q for q in parts))
+        return {"factor": float(distinct["factor"].prod()), "kind": kind,
+                "purpose": " | ".join(distinct["purpose"]), "first_seen": first_seen, "candidates": ""}
+    return {"factor": float("nan"), "kind": "price_matched", "purpose": " | ".join(distinct["purpose"]),
+            "first_seen": first_seen, "candidates": _format_candidates(distinct["factor"])}
+
+
 def build_events(bc: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Parse purposes and de-duplicate into one row per (symbol, ex_date).
+    """Parse purposes and reduce to one event per (symbol, ex_date, demerger or not).
 
     Returns (events, review). events: symbol, ex_date, factor, kind, purpose,
-    first_seen. review: rows needing a human look (unparsed purposes, missing
-    ex-dates on price actions, conflicting factors for the same symbol and date).
+    first_seen, candidates (";"-separated, only for kind "price_matched").
+    review: rows a human should look at, with a reason. Rows whose factor will
+    be chosen from prices are listed there too, so every non-text decision is visible.
     """
     parsed = bc.copy()
     res = parsed["purpose"].map(parse_purpose)
@@ -180,21 +283,94 @@ def build_events(bc: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     parsed["kind"] = res.map(lambda t: t[1])
 
     review = []
-    unparsed = parsed[parsed["kind"] == "unparsed"].drop_duplicates(["symbol", "purpose"])
-    review.append(unparsed.assign(reason="price action text not understood"))
+    unparsed = parsed[parsed["kind"] == "unparsed"].copy()
+    unparsed["cands"] = unparsed["purpose"].map(candidate_factors)
+    has_cands = unparsed["cands"].map(len) > 0
+    review.append(unparsed[~has_cands].drop_duplicates(["symbol", "purpose"]).drop(columns="cands")
+                  .assign(reason="price action text not understood"))
+
     actions = parsed[parsed["factor"].notna() | (parsed["kind"] == "demerger")]
-    no_date = actions[actions["ex_date"].isna()].drop_duplicates(["symbol", "purpose"])
+    truncated = unparsed[has_cands]
+    no_date = pd.concat([actions[actions["ex_date"].isna()], truncated[truncated["ex_date"].isna()]
+                         .drop(columns="cands")]).drop_duplicates(["symbol", "purpose"])
     review.append(no_date.assign(reason="no ex-date"))
     actions = actions[actions["ex_date"].notna()]
+    truncated = truncated[truncated["ex_date"].notna()]
 
-    grouped = actions.groupby(["symbol", "ex_date"])
-    conflicts = grouped["factor"].transform(lambda s: s.round(6).nunique(dropna=False) > 1)
-    review.append(actions[conflicts].drop_duplicates(["symbol", "ex_date", "purpose"])
-                  .assign(reason="different factors for one ex-date"))
-    clean = actions[~conflicts]
-    events = (clean.sort_values("source")
-              .groupby(["symbol", "ex_date"], as_index=False)
-              .agg(factor=("factor", "first"), kind=("kind", "first"),
-                   purpose=("purpose", "first"), first_seen=("source", "first")))
+    out = []
+    demergers = actions[actions["kind"] == "demerger"].sort_values("source")
+    for (sym, day), g in demergers.groupby(["symbol", "ex_date"]):
+        out.append({"symbol": sym, "ex_date": day, "factor": float("nan"), "kind": "demerger",
+                    "purpose": g["purpose"].iloc[0], "first_seen": g["source"].min(), "candidates": ""})
+
+    factors = actions[actions["kind"] != "demerger"].assign(factor_r=lambda d: d["factor"].round(6))
+    conflict_keys = set()
+    for (sym, day), g in factors.groupby(["symbol", "ex_date"]):
+        ev = _resolve_same_day(g)
+        if ev["kind"] == "price_matched":
+            conflict_keys.add((sym, day))
+        out.append({"symbol": sym, "ex_date": day, **ev})
+    if conflict_keys:
+        mask = [(s_, d_) in conflict_keys for s_, d_ in zip(factors["symbol"], factors["ex_date"])]
+        review.append(factors[mask].drop_duplicates(["symbol", "ex_date", "purpose"]).drop(columns="factor_r")
+                      .assign(reason="different readings of one action: factor chosen from price"))
+
+    have_text_factor = {(e["symbol"], e["ex_date"]) for e in out if e["kind"] != "demerger"}
+    for (sym, day), g in truncated.groupby(["symbol", "ex_date"]):
+        if (sym, day) in have_text_factor:      # a complete listing of the same action exists
+            continue
+        cands = [c for lst in g["cands"] for c in lst]
+        out.append({"symbol": sym, "ex_date": day, "factor": float("nan"), "kind": "price_matched",
+                    "purpose": g["purpose"].iloc[0], "first_seen": g["source"].min(),
+                    "candidates": _format_candidates(cands)})
+        review.append(g.drop(columns="cands").drop_duplicates(["symbol", "purpose"])
+                      .assign(reason="text cut off: factor chosen from price"))
+
+    cols = ["symbol", "ex_date", "factor", "kind", "purpose", "first_seen", "candidates"]
+    events = pd.DataFrame(out, columns=cols).sort_values(["symbol", "ex_date"]).reset_index(drop=True)
+    events["factor"] = events["factor"].astype(float)
     review_df = pd.concat(review, ignore_index=True) if review else pd.DataFrame()
     return events, review_df
+
+
+def load_manual_events(path: Path) -> pd.DataFrame:
+    """Hand-checked corporate actions missing from (or garbled in) NSE's Bc lists.
+
+    Columns: symbol, ex_date, kind, factor, source_url, note. Each row cites a
+    public source. kind is one of bonus, fv_change, bonus+fv_change,
+    special_dividend (factor given) or demerger (factor blank). A manual row
+    replaces any NSE-list event for the same symbol and ex-date.
+    """
+    m = pd.read_csv(path, dtype={"symbol": str, "kind": str, "source_url": str, "note": str},
+                    comment="#")
+    need = ["symbol", "ex_date", "kind", "factor", "source_url", "note"]
+    missing = [c for c in need if c not in m.columns]
+    if missing:
+        raise ValueError(f"{path}: missing columns {missing}")
+    m["ex_date"] = pd.to_datetime(m["ex_date"], format="%Y-%m-%d")
+    m["factor"] = m["factor"].astype(float)
+    allowed = {"bonus", "fv_change", "bonus+fv_change", "special_dividend", "demerger"}
+    bad = m[~m["kind"].isin(allowed)]
+    if len(bad):
+        raise ValueError(f"{path}: unknown kind in {bad.to_dict('records')}")
+    needs_factor = m["kind"] != "demerger"
+    if m.loc[needs_factor, "factor"].isna().any() or not m.loc[needs_factor, "factor"].between(0, 100).all():
+        raise ValueError(f"{path}: factor missing or out of range")
+    if m["source_url"].isna().any() or not m["source_url"].str.startswith("http").all():
+        raise ValueError(f"{path}: every row needs a source_url")
+    if m.duplicated(["symbol", "ex_date"]).any():
+        raise ValueError(f"{path}: duplicate symbol/ex_date rows")
+    return m[need]
+
+
+def merge_manual_events(events: pd.DataFrame, manual: pd.DataFrame, key: str = "symbol") -> pd.DataFrame:
+    """Replace NSE-list events by manual rows with the same ``key`` and ex-date; add the rest.
+
+    Use key="stock_id" once both tables carry it, so a manual row also replaces an
+    NSE row filed under the stock's older symbol.
+    """
+    keys = set(zip(manual[key], manual["ex_date"]))
+    kept = events[[k not in keys for k in zip(events[key], events["ex_date"])]]
+    add = manual.assign(purpose=manual["note"], first_seen="manual:" + manual["source_url"], candidates="")
+    return (pd.concat([kept, add[events.columns]], ignore_index=True)
+            .sort_values(["symbol", "ex_date"]).reset_index(drop=True))

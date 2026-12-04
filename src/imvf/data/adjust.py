@@ -13,6 +13,10 @@ factor_t comes from, in order of precedence:
    stock's first trading day on or after the ex-date, and only if it moves the
    price jump towards zero. An event that does not show up in prices (e.g. a
    rescheduled ex-date listed twice) is reported, not applied.
+   A "price_matched" event (truncated text, or two readings of one action)
+   carries a few candidate factors; the one that brings the ex-date move
+   within ``match_tolerance`` (in log terms) is applied, but only if it is the
+   only such candidate. Otherwise nothing is applied and the audit says so.
 2. A listed demerger: if the price falls on the stock's first trading day on or
    after the ex-date, that day's return is set to zero. The fall is value passed
    to holders as shares of the new company, not a loss; the market's move on
@@ -32,11 +36,13 @@ import pandas as pd
 
 def add_adjusted_returns(panel: pd.DataFrame, ca_events: pd.DataFrame | None = None,
                          id_col: str = "stock_id", tolerance: float = 0.0005,
-                         max_abs_return: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+                         max_abs_return: float = 0.5,
+                         match_tolerance: float = 0.1) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Add ``ret`` and backward-adjusted ``adj_close``.
 
-    ``ca_events``: columns ``id_col``, ex_date, factor, and optionally kind; rows with
-    kind == "demerger" (factor NaN) are handled as described above.
+    ``ca_events``: columns ``id_col``, ex_date, factor, and optionally kind and
+    candidates; rows with kind "demerger" or "price_matched" (factor NaN) are
+    handled as described above.
     Returns (panel, audit, suspects):
       audit    every non-unit factor considered, with source and whether it was applied
       suspects non-first-day |ret| > max_abs_return after adjustment (kept, for review)
@@ -67,13 +73,24 @@ def add_adjusted_returns(panel: pd.DataFrame, ca_events: pd.DataFrame | None = N
                 demerged.at[idx] = applied
                 audit_rows.append({id_col: p.at[idx, id_col], "date": p.at[idx, "date"], "factor": ratio,
                                    "source": "demerger_neutralised", "applied": bool(applied), "raw_ratio": ratio})
-        ca_events = ca_events[kinds != "demerger"]
-    if ca_events is not None and len(ca_events):
-        ev = ca_events[[id_col, "ex_date", "factor"]].sort_values("ex_date")
-        rows = p[[id_col, "date", "last_date"]].reset_index().sort_values("date")
-        hit = pd.merge_asof(ev, rows, left_on="ex_date", right_on="date", by=id_col, direction="forward")
-        hit = hit[hit["index"].notna() & (hit["last_date"] < hit["ex_date"])]
+        price_matched = ca_events[kinds == "price_matched"]
+        ca_events = ca_events[~kinds.isin(["demerger", "price_matched"])]
+    else:
+        price_matched = None
+
+    rows = p[[id_col, "date", "last_date"]].reset_index().sort_values("date")
+
+    def to_rows(ev: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+        """Map events to the stock's first traded day on/after the ex-date (with a prior trade)."""
+        hit = pd.merge_asof(ev.sort_values("ex_date"), rows, left_on="ex_date", right_on="date",
+                            by=id_col, direction="forward")
+        unmatched = int((hit["index"].isna() | ~(hit["last_date"] < hit["ex_date"])).sum())
+        hit = hit[hit["index"].notna() & (hit["last_date"] < hit["ex_date"])].copy()
         hit["index"] = hit["index"].astype(int)
+        return hit, unmatched
+
+    if ca_events is not None and len(ca_events):
+        hit, unmatched = to_rows(ca_events[[id_col, "ex_date", "factor"]])
         per_row = hit.groupby("index")["factor"].prod()
         raw_jump = np.log(p.loc[per_row.index, "close"] / p.loc[per_row.index, "last_close"])
         adjusted_jump = raw_jump - np.log(per_row)
@@ -83,9 +100,25 @@ def add_adjusted_returns(panel: pd.DataFrame, ca_events: pd.DataFrame | None = N
             audit_rows.append({id_col: p.at[idx, id_col], "date": p.at[idx, "date"], "factor": f,
                                "source": "nse_corporate_action", "applied": bool(confirmed[idx]),
                                "raw_ratio": float(np.exp(raw_jump[idx]))})
-        unmatched = len(ev) - len(hit)
         if unmatched:
             print(f"corporate actions not matched to a trading day of the stock: {unmatched}")
+
+    if price_matched is not None and len(price_matched):
+        hit, unmatched = to_rows(price_matched[[id_col, "ex_date", "candidates"]])
+        for idx, g in hit.groupby("index"):
+            raw = float(np.log(p.at[idx, "close"] / p.at[idx, "last_close"]))
+            cands = sorted({float(c) for lst in g["candidates"] for c in str(lst).split(";") if c})
+            resid = sorted((abs(raw - np.log(c)), c) for c in cands)
+            within = [c for r, c in resid if r < match_tolerance]
+            applied = len(within) == 1 and ca_factor.at[idx] == 1.0
+            if applied:
+                ca_factor.at[idx] = within[0]
+            audit_rows.append({id_col: p.at[idx, id_col], "date": p.at[idx, "date"],
+                               "factor": within[0] if len(within) == 1 else np.nan,
+                               "source": "nse_ca_price_matched", "applied": bool(applied),
+                               "raw_ratio": float(np.exp(raw))})
+        if unmatched:
+            print(f"price-matched corporate actions not matched to a trading day: {unmatched}")
 
     # 2. NSE base-price resets not explained by a listed action
     nse_ratio = p["prev_close"] / p["last_close"]

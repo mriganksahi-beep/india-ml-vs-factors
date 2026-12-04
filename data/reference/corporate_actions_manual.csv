@@ -1,0 +1,12 @@
+# Corporate actions missing from NSE's Bc lists (or listed only as "scheme of arrangement"),
+# found through return_suspects.csv and checked against a public source.
+# factor = price of a new share relative to an old one (see imvf.data.corporate_actions).
+# special_dividend factor = (last close - dividend) / last close, last close from NSE bhavcopy.
+symbol,ex_date,kind,factor,source_url,note
+SHRIRAMFIN,2025-01-10,fv_change,0.2,https://nsearchives.nseindia.com/content/circulars/CML65743.pdf,face value split Rs 10 to Rs 2 (NSE circular)
+360ONE,2023-03-02,bonus+fv_change,0.25,https://ir.360.one/investor-relations/corporate-actions,bonus 1:1 and split Rs 2 to Re 1 on the same ex-date
+ADANIENT,2015-06-03,demerger,,https://business-standard.com/article/markets/why-the-80-per-cent-drop-in-adani-enterprises-is-justified-115060300653_1.html,demerger of ports power and transmission undertakings; record date 2015-06-04
+CGPOWER,2016-03-15,demerger,,https://www.business-standard.com/article/markets/crompton-greaves-turns-ex-demerger-116031500192_1.html,demerger of consumer business into Crompton Greaves Consumer Electricals (then symbol CROMPGREAV)
+MASTEK,2015-06-12,demerger,,https://www.business-standard.com/article/news-cm/mastek-drops-after-turning-ex-demerger-115061200561_1.html,demerger of insurance business (Majesco); record date 2015-06-15
+IIFL,2019-05-30,demerger,,https://nsearchives.nseindia.com/content/circulars/CML41079.pdf,demerger of IIFL Securities and IIFL Wealth; record date 2019-05-31
+STAR,2013-12-19,special_dividend,0.43330,https://www.strides.com/pdf/pressrelease/2013/Strides_Arcolab_Press_Release_10_Dec_2013.pdf,special dividend Rs 500 on last close Rs 882.30 (Strides Arcolab)

@@ -92,3 +92,38 @@ def test_demerger_drop_is_not_a_loss():
     assert out.loc[3, "ret"] == pytest.approx(560.0 / 551.2 - 1)
     assert suspects.empty
     assert audit["source"].tolist() == ["demerger_neutralised"]
+
+
+def _pm(sid, day, candidates):
+    return pd.DataFrame({"stock_id": [sid], "ex_date": pd.to_datetime([day]), "factor": [np.nan],
+                         "kind": ["price_matched"], "candidates": [candidates]})
+
+
+GRUH_DAYS = ["2012-07-20", "2012-07-23", "2012-07-24", "2012-07-25"]
+
+
+def test_price_matched_applies_the_one_candidate_that_fits():
+    # GRUH, July 2012: listed as both 10 -> 5 and 10 -> 2; the price says 10 -> 2.
+    s = _stock([750.0, 754.75, 157.1, 158.0], [745.0, 750.0, 754.75, 157.1], GRUH_DAYS)
+    out, audit, suspects = add_adjusted_returns(s, _pm("S", "2012-07-24", "0.2;0.5"))
+    assert out.loc[2, "ret"] == pytest.approx(157.1 / (754.75 * 0.2) - 1)
+    assert suspects.empty
+    assert audit[["source", "factor", "applied"]].values.tolist() == [["nse_ca_price_matched", 0.2, True]]
+
+
+def test_price_matched_applies_nothing_when_ambiguous_or_no_fit():
+    s = _stock([100.0, 100.0, 78.0, 78.0], [100.0, 100.0, 100.0, 78.0], GRUH_DAYS)
+    for cands in ["0.75;0.8;0.833333", "0.5;0.2"]:     # 0.75 and 0.8 both fit; neither 0.5 nor 0.2 fits
+        out, audit, _ = add_adjusted_returns(s, _pm("S", "2012-07-24", cands))
+        assert out.loc[2, "ret"] == pytest.approx(-0.22)
+        assert audit["applied"].tolist() == [False] and np.isnan(audit["factor"].iloc[0])
+
+
+def test_price_matched_does_not_stack_on_a_listed_factor():
+    s = _stock([750.0, 754.75, 157.1, 158.0], [745.0, 750.0, 754.75, 157.1], GRUH_DAYS)
+    ev = pd.concat([_ev([("S", "2012-07-24", 0.2)]).assign(kind="fv_change", candidates=""),
+                    _pm("S", "2012-07-24", "0.2;0.5")], ignore_index=True)
+    out, audit, _ = add_adjusted_returns(s, ev)
+    assert out.loc[2, "ret"] == pytest.approx(157.1 / (754.75 * 0.2) - 1)
+    assert audit.set_index("source")["applied"].to_dict() == {"nse_corporate_action": True,
+                                                              "nse_ca_price_matched": False}

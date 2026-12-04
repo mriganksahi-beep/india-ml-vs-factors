@@ -27,11 +27,20 @@ adjustment:
     - [INFY, "2018-09-04", "bonus 1:1"]
     - [TCS, "2018-05-31", "bonus 1:1"]
     - [IRCTC, "2021-10-28", "split 10 -> 2"]
+    - [BAJAJFINSV, "2022-09-13", "bonus 1:1 + split 5 -> 1, listed as two rows"]
+    - [BAJFINANCE, "2025-06-16", "bonus 4:1 + split 2 -> 1, listed as two rows"]
+    - [HINDZINC, "2011-03-07", "bonus 1:1 + split 10 -> 2, written 'SPL'"]
+    - [SHRIRAMFIN, "2025-01-10", "split 10 -> 2, manual (not in NSE list)"]
+    - [360ONE, "2023-03-02", "bonus 1:1 + split 2 -> 1, manual (not in NSE list)"]
   # Known demergers: reported, not enforced (NSE's list may describe them differently).
   demerger_checks:
     - [RAYMOND, "2025-05-14", "Raymond Realty demerger"]
     - [ABFRL, "2025-05-22", "Aditya Birla Lifestyle Brands demerger"]
     - [VEDL, "2026-04-30", "Vedanta demerger"]
+    - [ADANIENT, "2015-06-03", "ports/power/transmission demerger, manual"]
+    - [CGPOWER, "2016-03-15", "Crompton consumer demerger, manual"]
+    - [MASTEK, "2015-06-12", "Majesco demerger, manual"]
+    - [IIFL, "2019-05-30", "IIFL Securities / Wealth demerger, manual"]
 
 membership:
   index_name: "NIFTY 500"
