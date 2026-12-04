@@ -1,0 +1,81 @@
+"""Stable stock identifiers across NSE symbol changes.
+
+NSE renames trading symbols (e.g. after a change of company name). Bhavcopy rows,
+index announcements and today's constituent list each use the symbol that was
+valid on their own date. To follow one company through time, every symbol
+observed on a date is resolved forward to its *latest* symbol, which becomes
+the stable id.
+
+Source: NSE's public symbol-change file (old symbol, new symbol, date of change).
+Resolution is date-aware, so a symbol that was later reused by a different
+company is not merged with it.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+
+import pandas as pd
+
+
+def load_symbol_changes(path: str) -> pd.DataFrame:
+    """Read NSE's symbol-change CSV into columns old, new, change_date.
+
+    The file has four columns (company, old symbol, new symbol, date). Header
+    wording has varied, so columns are taken by position and the first row is
+    dropped if it is a header.
+    """
+    raw = pd.read_csv(path, header=None, dtype=str, encoding="latin-1")
+    if raw.shape[1] < 4:
+        raise ValueError(f"symbol-change file has {raw.shape[1]} columns, expected 4")
+    raw = raw.iloc[:, :4]
+    raw.columns = ["company", "old", "new", "change_date"]
+    parsed = pd.to_datetime(raw["change_date"].str.strip(), errors="coerce", dayfirst=True, format="mixed")
+    if pd.isna(parsed.iloc[0]):
+        raw, parsed = raw.iloc[1:], parsed.iloc[1:]
+    if parsed.isna().any():
+        bad = raw.loc[parsed.isna()].head(5).to_dict("records")
+        raise ValueError(f"unparseable change dates, e.g. {bad}")
+    out = pd.DataFrame({
+        "old": raw["old"].str.strip().str.upper(),
+        "new": raw["new"].str.strip().str.upper(),
+        "change_date": parsed,
+    })
+    return out.sort_values("change_date").reset_index(drop=True)
+
+
+class SymbolResolver:
+    """Map (symbol, observation date) to the stock's latest symbol."""
+
+    def __init__(self, changes: pd.DataFrame):
+        self._by_old: dict[str, list[tuple[pd.Timestamp, str]]] = {}
+        for row in changes.itertuples(index=False):
+            self._by_old.setdefault(row.old, []).append((row.change_date, row.new))
+        for lst in self._by_old.values():
+            lst.sort()
+
+    def resolve(self, symbol: str, as_of: datetime | pd.Timestamp) -> str:
+        """Follow renames effective on or after ``as_of``.
+
+        A row observed on date d under symbol S belongs to whichever company
+        held S on d; the first rename of S after d gives that company's next
+        symbol, and so on from that rename's date.
+        """
+        current, when = symbol.strip().upper(), pd.Timestamp(as_of)
+        seen = set()
+        while True:
+            nxt = next(((d, new) for d, new in self._by_old.get(current, []) if d >= when), None)
+            if nxt is None:
+                return current
+            key = (current, nxt[0])
+            if key in seen:
+                raise ValueError(f"cycle in symbol changes starting at {symbol}")
+            seen.add(key)
+            when, current = nxt
+
+    def resolve_frame(self, df: pd.DataFrame, symbol_col: str = "symbol", date_col: str = "date") -> pd.Series:
+        """Vectorised-enough resolution for a panel: resolve each unique (symbol, date) once."""
+        pairs = df[[symbol_col, date_col]].drop_duplicates()
+        affected = pairs[pairs[symbol_col].isin(self._by_old)]
+        mapping = {(s, d): self.resolve(s, d) for s, d in affected.itertuples(index=False)}
+        keys = list(zip(df[symbol_col], df[date_col]))
+        return pd.Series([mapping.get(k, k[0]) for k in keys], index=df.index, name="stock_id")

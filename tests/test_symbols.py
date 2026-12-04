@@ -1,0 +1,49 @@
+import pandas as pd
+
+from imvf.data.symbols import SymbolResolver, load_symbol_changes
+
+
+def _changes() -> pd.DataFrame:
+    return pd.DataFrame({
+        "old": ["AAA", "BBB", "OLDCO"],
+        "new": ["BBB", "CCC", "NEWCO"],
+        "change_date": pd.to_datetime(["2015-06-01", "2020-01-01", "2018-01-01"]),
+    })
+
+
+def test_chain_of_renames_resolves_to_latest():
+    r = SymbolResolver(_changes())
+    assert r.resolve("AAA", "2014-01-01") == "CCC"
+    assert r.resolve("BBB", "2016-01-01") == "CCC"
+    assert r.resolve("CCC", "2021-01-01") == "CCC"
+
+
+def test_symbol_reused_after_rename_is_a_different_stock():
+    # AAA was renamed in 2015; a row under "AAA" in 2017 is some other company.
+    r = SymbolResolver(_changes())
+    assert r.resolve("AAA", "2017-03-01") == "AAA"
+
+
+def test_rename_date_boundary():
+    r = SymbolResolver(_changes())
+    assert r.resolve("BBB", "2020-01-01") == "CCC"   # old symbol seen on the change date: same company
+    assert r.resolve("BBB", "2020-01-02") == "BBB"   # seen after the change: the symbol was reused
+
+
+def test_resolve_frame_matches_scalar():
+    r = SymbolResolver(_changes())
+    df = pd.DataFrame({"symbol": ["AAA", "AAA", "ZZZ"],
+                       "date": pd.to_datetime(["2014-01-01", "2017-01-01", "2014-01-01"])})
+    assert r.resolve_frame(df).tolist() == ["CCC", "AAA", "ZZZ"]
+
+
+def test_load_symbol_changes_with_and_without_header(tmp_path):
+    body = "Alpha Ltd,AAA,BBB,01-JUN-2015\nBeta Ltd,BBB,CCC,01-JAN-2020\n"
+    with_header = tmp_path / "h.csv"
+    with_header.write_text("SM_NAME,SM_KEY_SYMBOL,SM_NEW_SYMBOL,SM_APPLICABLE_FROM\n" + body)
+    no_header = tmp_path / "n.csv"
+    no_header.write_text(body)
+    for p in (with_header, no_header):
+        ch = load_symbol_changes(str(p))
+        assert ch["old"].tolist() == ["AAA", "BBB"]
+        assert ch["change_date"].tolist() == list(pd.to_datetime(["2015-06-01", "2020-01-01"]))

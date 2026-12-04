@@ -1,0 +1,27 @@
+# Single source of configuration. Every script reads this file.
+
+paths:
+  raw_bhavcopy: data/raw/bhavcopy          # one zip per trading day, as published by NSE
+  reference: data/reference                # small public reference files (committed)
+  interim: data/interim                    # parsed / adjusted panels (not committed)
+
+sample:
+  start: "2010-01-01"
+  end: "2026-11-30"
+
+bhavcopy:
+  # Equity series kept. BE/BZ are trade-for-trade segments that weak stocks are
+  # often moved to before leaving the index; dropping them would re-introduce
+  # survivorship bias through the back door.
+  series: [EQ, BE, BZ]
+  request_pause_seconds: 0.4
+
+adjustment:
+  # A day is treated as a corporate-action adjustment when NSE's previous close
+  # differs from the stock's last traded close by more than this relative amount.
+  ca_tolerance: 0.0005
+
+membership:
+  index_name: "NIFTY 500"
+  expected_size: 500
+  size_tolerance: 5          # dummy demerger symbols and same-day swaps can move the count slightly

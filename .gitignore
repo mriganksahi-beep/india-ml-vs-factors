@@ -1,0 +1,11 @@
+# Raw and derived market data are fetched by scripts, never committed.
+data/raw/
+data/interim/
+data/processed/
+data/private/
+*.parquet
+*.zip
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/

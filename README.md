@@ -1,0 +1,28 @@
+# india-ml-vs-factors
+
+**Question.** Does a machine-learning model find information in Indian stock prices and volumes that simple, well-known factors miss, and is that information large enough to trade after costs?
+
+> Work in progress. This README will lead with the answer once the results exist.
+
+## Data (public, official NSE sources only)
+
+| Input | Source | Why |
+|---|---|---|
+| Daily prices, volumes | NSE equity bhavcopy (one file per trading day) | Lists every traded stock, including ones later delisted, merged or dropped from the index |
+| Corporate-action adjustment | NSE's own previous close in the same files | On an ex-date NSE publishes the adjusted previous close, so splits and bonuses are corrected without a separate feed |
+| Index membership over time | NSE Indices press releases (each event linked to its PDF), anchored on the official current Nifty 500 list | The universe on each date is the index as it was then, not as it is today |
+| Symbol changes | NSE symbol-change file | One stable identity per company across renames |
+
+Nothing derived from licensed or employer data is used or committed. Raw files are downloaded by scripts and never committed.
+
+**Known limitation.** Returns are price returns: NSE's previous close is not adjusted for ordinary cash dividends.
+
+## Running
+
+```bash
+pip install -r requirements.txt && pip install -e .
+make test        # unit and point-in-time tests (no data needed)
+make data        # downloads NSE files, builds the adjusted panel and the membership table
+```
+
+`notebooks/colab_data.ipynb` runs the same steps in Google Colab with data kept on Google Drive.
