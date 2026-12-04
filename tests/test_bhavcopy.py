@@ -80,3 +80,10 @@ def test_old_legacy_file_without_trades_and_isin_parses():
     old = "SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,\nAAA,EQ,10,11,9,10.5,10.5,10,1000,10500,04-JAN-2010,\n"
     df = parse_bhavcopy(_zip(old), series=["EQ"])
     assert df.loc[0, "close"] == 10.5 and pd.isna(df.loc[0, "trades"]) and pd.isna(df.loc[0, "isin"])
+
+
+def test_data_root_override(monkeypatch, tmp_path):
+    from imvf.config import REPO_ROOT, repo_path
+    monkeypatch.setenv("IMVF_DATA_ROOT", str(tmp_path))
+    assert repo_path("data/raw/bhavcopy") == tmp_path / "raw" / "bhavcopy"
+    assert repo_path("data/reference") == REPO_ROOT / "data" / "reference"   # committed files stay in the repo
