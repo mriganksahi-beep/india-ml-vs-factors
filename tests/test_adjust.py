@@ -2,54 +2,80 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from imvf.data.adjust import add_adjusted_returns, detect_adjustments
+from imvf.data.adjust import add_adjusted_returns
 
 
-def _split_stock() -> pd.DataFrame:
-    """A stock that does a 2-for-1 split on day 3. NSE publishes prev_close 51 = 102 * 0.5."""
-    return pd.DataFrame({
-        "symbol": ["S"] * 4,
-        "date": pd.to_datetime(["2020-01-01", "2020-01-02", "2020-01-03", "2020-01-06"]),
-        "close": [100.0, 102.0, 52.0, 53.0],
-        "prev_close": [99.0, 100.0, 51.0, 52.0],
-    })
+def _stock(closes, prev_closes, dates, sid="S"):
+    return pd.DataFrame({"stock_id": sid, "date": pd.to_datetime(dates),
+                         "close": closes, "prev_close": prev_closes})
 
 
-def test_split_is_detected_with_correct_factor():
-    ev = detect_adjustments(_split_stock(), tolerance=0.0005)
-    assert len(ev) == 1
-    assert ev.loc[0, "date"] == pd.Timestamp("2020-01-03")
-    assert ev.loc[0, "factor"] == pytest.approx(0.5)
+def _ev(rows):
+    return pd.DataFrame(rows, columns=["stock_id", "ex_date", "factor"]).assign(
+        ex_date=lambda d: pd.to_datetime(d["ex_date"]))
 
 
-def test_returns_and_backward_adjusted_prices():
-    out, suspects = add_adjusted_returns(_split_stock())
-    assert np.isnan(out.loc[0, "ret"])                       # first day: no earlier close in data
-    assert out.loc[2, "ret"] == pytest.approx(52 / 51 - 1)   # split day: true return, not -49%
-    # adj_close = actual close on the last day, pre-split closes halved
-    assert out["adj_close"].tolist() == pytest.approx([50.0, 51.0, 52.0, 53.0])
+# Like Reliance's 1:1 bonus in Sept 2017: NSE leaves prev_close unadjusted.
+BONUS_DAYS = ["2017-09-05", "2017-09-06", "2017-09-07", "2017-09-08"]
+BONUS = _stock([1632.6, 1645.4, 818.1, 816.9], [1613.35, 1632.6, 1645.4, 818.1], BONUS_DAYS)
+
+
+def test_unadjusted_bonus_without_event_list_looks_like_a_crash():
+    out, _, suspects = add_adjusted_returns(BONUS, None)
+    assert out.loc[2, "ret"] == pytest.approx(818.1 / 1645.4 - 1)       # about -50%
+    assert len(suspects) == 1
+
+
+def test_listed_bonus_is_applied():
+    out, audit, suspects = add_adjusted_returns(BONUS, _ev([("S", "2017-09-07", 0.5)]))
+    assert out.loc[2, "ret"] == pytest.approx(818.1 / (1645.4 * 0.5) - 1)   # about -0.6%
     assert suspects.empty
+    assert audit["applied"].tolist() == [True]
+    # backward-adjusted prices: pre-bonus closes halved, last close unchanged
+    assert out["adj_close"].tolist() == pytest.approx([816.3, 822.7, 818.1, 816.9], rel=1e-6)
 
 
-def test_large_move_is_reported_not_dropped():
-    df = _split_stock()
-    df.loc[3, "close"] = 90.0   # +73% in a day
-    out, suspects = add_adjusted_returns(df)
-    assert len(out) == 4
-    assert suspects["date"].tolist() == [pd.Timestamp("2020-01-06")]
+def test_ex_date_on_a_day_the_stock_did_not_trade_applies_to_next_trade():
+    days = ["2020-01-02", "2020-01-03", "2020-01-08"]          # stock skipped 6th and 7th
+    s = _stock([100.0, 101.0, 20.4], [99.0, 100.0, 101.0], days)
+    out, audit, _ = add_adjusted_returns(s, _ev([("S", "2020-01-06", 0.2)]))   # 5-for-1 split
+    assert out.loc[2, "ret"] == pytest.approx(20.4 / (101.0 * 0.2) - 1)
+    assert audit.loc[0, "date"] == pd.Timestamp("2020-01-08")
+
+
+def test_rescheduled_event_listed_twice_is_applied_once():
+    out, audit, _ = add_adjusted_returns(
+        BONUS, _ev([("S", "2017-09-06", 0.5), ("S", "2017-09-07", 0.5)]))
+    applied = audit[audit["applied"]]
+    assert applied["date"].tolist() == [pd.Timestamp("2017-09-07")]   # where the price actually dropped
+    assert out.loc[1, "ret"] == pytest.approx(1645.4 / 1632.6 - 1)    # the false date is left alone
+
+
+def test_no_double_adjustment_when_nse_also_reset_prev_close():
+    s = BONUS.copy()
+    s.loc[2, "prev_close"] = 822.7            # NSE adjusted this one
+    out, audit, _ = add_adjusted_returns(s, _ev([("S", "2017-09-07", 0.5)]))
+    assert out.loc[2, "ret"] == pytest.approx(818.1 / 822.7 - 1)
+    assert audit["source"].tolist() == ["nse_corporate_action"]
+
+
+def test_nse_base_price_reset_used_when_no_event_listed():
+    # e.g. a demerger: NSE sets a new base price, no split/bonus in the list
+    s = _stock([500.0, 300.0], [495.0, 310.0], ["2022-01-03", "2022-01-04"])
+    out, audit, _ = add_adjusted_returns(s, None)
+    assert out.loc[1, "ret"] == pytest.approx(300.0 / 310.0 - 1)
+    assert audit["source"].tolist() == ["nse_prev_close"]
+
+
+def test_first_day_is_nan_and_stocks_do_not_mix():
+    other = _stock([10.0, 11.0], [10.0, 10.0], ["2017-09-05", "2017-09-06"], sid="T")
+    out, _, _ = add_adjusted_returns(pd.concat([BONUS, other]), None)
+    firsts = out.groupby("stock_id").head(1)
+    assert firsts["ret"].isna().all()
 
 
 def test_non_positive_price_raises():
-    df = _split_stock()
-    df.loc[1, "close"] = 0.0
+    s = BONUS.copy()
+    s.loc[1, "close"] = 0.0
     with pytest.raises(ValueError, match="non-positive"):
-        add_adjusted_returns(df)
-
-
-def test_stocks_do_not_leak_into_each_other():
-    a = _split_stock()
-    b = _split_stock().assign(symbol="T", close=[10.0, 11.0, 12.0, 13.0], prev_close=[10.0, 10.0, 11.0, 12.0])
-    out, _ = add_adjusted_returns(pd.concat([b, a]))
-    first_rows = out.groupby("symbol").head(1)
-    assert first_rows["ret"].isna().all()
-    assert out[out.symbol == "T"]["adj_close"].tolist() == pytest.approx([10.0, 11.0, 12.0, 13.0])
+        add_adjusted_returns(s, None)

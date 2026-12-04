@@ -1,28 +1,24 @@
-"""Corporate-action adjustment using only the bhavcopy itself.
+"""Corporate-action-adjusted daily returns.
 
-WARNING - assumption falsified on real data (2026-12-04): NSE's bhavcopy
-PREVCLOSE is NOT adjusted on split/bonus ex-dates (Reliance 2017, Infosys 2018,
-TCS 2018 and IRCTC 2021 all show -50% to -78% "returns"). This module will be
-replaced by adjustment from NSE's corporate-action list (scripts/fetch_pr_archive.py).
-Do not use its output for research.
+NSE's bhavcopy PREVCLOSE is *not* adjusted for splits and bonuses (verified:
+Reliance 2017, Infosys 2018, TCS 2018 and IRCTC 2021 show -50% to -78% on their
+ex-dates). Returns are therefore computed from each stock's own last traded
+close and an explicit adjustment factor:
 
-On an ex-date for a split, bonus or similar action, NSE publishes the stock's
-previous close already adjusted (PREVCLOSE). So, for each stock,
+    ret_t = close_t / (last_close * factor_t) - 1
 
-    factor_t = prev_close_t / last_traded_close_before_t
+factor_t comes from, in order of precedence:
 
-equals 1 on ordinary days and the adjustment factor on ex-dates (0.5 for a
-1:1 bonus or a 2-for-1 split). Two consequences:
+1. NSE's corporate-action list (corporate_actions.build_events), applied on the
+   stock's first trading day on or after the ex-date, and only if it moves the
+   price jump towards zero. An event that does not show up in prices (e.g. a
+   rescheduled ex-date listed twice) is reported, not applied.
+2. NSE's own PREVCLOSE, where it differs from the last close and no listed event
+   explains it (NSE resets the base price after demergers and some schemes).
+3. Otherwise 1.
 
-* the daily return ``close_t / prev_close_t - 1`` is already corrected for
-  these actions, and
-* a backward-adjusted price series is the product of those returns.
-
-Cash dividends are generally not reflected in PREVCLOSE, so returns here are
-price returns, not total returns. That limitation is stated in the README.
-
-Every detected adjustment is returned in an audit table so it can be checked
-against known corporate actions.
+Every factor considered is returned in an audit table with its source. Cash
+dividends are not adjusted: returns are price returns.
 """
 from __future__ import annotations
 
@@ -30,50 +26,64 @@ import numpy as np
 import pandas as pd
 
 
-def detect_adjustments(panel: pd.DataFrame, tolerance: float, id_col: str = "symbol") -> pd.DataFrame:
-    """Return one row per (stock, date) where NSE's prev_close differs from the last close.
+def add_adjusted_returns(panel: pd.DataFrame, ca_events: pd.DataFrame | None = None,
+                         id_col: str = "stock_id", tolerance: float = 0.0005,
+                         max_abs_return: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Add ``ret`` and backward-adjusted ``adj_close``.
 
-    ``panel`` needs columns date, ``id_col``, close, prev_close, with one row per
-    stock per trading day it traded.
-    """
-    p = panel.sort_values([id_col, "date"])
-    last_close = p.groupby(id_col)["close"].shift(1)
-    ratio = p["prev_close"] / last_close
-    flagged = (ratio - 1).abs() > tolerance
-    events = p.loc[flagged, [id_col, "date", "prev_close"]].copy()
-    events["last_close"] = last_close[flagged]
-    events["factor"] = ratio[flagged]
-    return events.reset_index(drop=True)
-
-
-def add_adjusted_returns(panel: pd.DataFrame, id_col: str = "symbol",
-                         max_abs_return: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Add ``ret`` (corporate-action-adjusted daily price return) and ``adj_close``.
-
-    * ``ret`` is NaN on each stock's first observed day: there is no earlier
-      close in the data, and the listing-day reference price is not a market price.
-    * ``adj_close`` is backward-adjusted: equal to the actual close on the
-      stock's last day, scaled by subsequent returns before that.
-
-    Returns (panel_with_columns, suspects), where suspects lists non-first-day
-    returns beyond ``max_abs_return`` for manual review. They are kept, not
-    dropped: a real 60% move must not be deleted silently.
+    ``ca_events``: columns ``id_col``, ex_date, factor (already mapped to stable ids).
+    Returns (panel, audit, suspects):
+      audit    every non-unit factor considered, with source and whether it was applied
+      suspects non-first-day |ret| > max_abs_return after adjustment (kept, for review)
     """
     if (panel["prev_close"] <= 0).any() or (panel["close"] <= 0).any():
         bad = panel[(panel["prev_close"] <= 0) | (panel["close"] <= 0)]
         raise ValueError(f"non-positive prices in {len(bad)} rows, e.g. {bad.head(3).to_dict('records')}")
 
-    p = panel.sort_values([id_col, "date"]).copy()
-    first = p.groupby(id_col).cumcount() == 0
-    p["ret"] = p["close"] / p["prev_close"] - 1.0
+    p = panel.sort_values([id_col, "date"]).reset_index(drop=True)
+    p["last_close"] = p.groupby(id_col)["close"].shift(1)
+    p["last_date"] = p.groupby(id_col)["date"].shift(1)
+    first = p["last_close"].isna()
+
+    # 1. listed corporate actions, mapped to the first traded day on/after the ex-date
+    ca_factor = pd.Series(1.0, index=p.index)
+    audit_rows = []
+    if ca_events is not None and len(ca_events):
+        ev = ca_events[[id_col, "ex_date", "factor"]].sort_values("ex_date")
+        rows = p[[id_col, "date", "last_date"]].reset_index().sort_values("date")
+        hit = pd.merge_asof(ev, rows, left_on="ex_date", right_on="date", by=id_col, direction="forward")
+        hit = hit[hit["index"].notna() & (hit["last_date"] < hit["ex_date"])]
+        hit["index"] = hit["index"].astype(int)
+        per_row = hit.groupby("index")["factor"].prod()
+        raw_jump = np.log(p.loc[per_row.index, "close"] / p.loc[per_row.index, "last_close"])
+        adjusted_jump = raw_jump - np.log(per_row)
+        confirmed = adjusted_jump.abs() < raw_jump.abs()
+        ca_factor.loc[per_row.index[confirmed]] = per_row[confirmed]
+        for idx, f in per_row.items():
+            audit_rows.append({id_col: p.at[idx, id_col], "date": p.at[idx, "date"], "factor": f,
+                               "source": "nse_corporate_action", "applied": bool(confirmed[idx]),
+                               "raw_ratio": float(np.exp(raw_jump[idx]))})
+        unmatched = len(ev) - len(hit)
+        if unmatched:
+            print(f"corporate actions not matched to a trading day of the stock: {unmatched}")
+
+    # 2. NSE base-price resets not explained by a listed action
+    nse_ratio = p["prev_close"] / p["last_close"]
+    nse_reset = ~first & ((nse_ratio - 1).abs() > tolerance) & (ca_factor == 1.0)
+    factor = ca_factor.where(~nse_reset, nse_ratio)
+    for idx in p.index[nse_reset]:
+        audit_rows.append({id_col: p.at[idx, id_col], "date": p.at[idx, "date"], "factor": float(nse_ratio[idx]),
+                           "source": "nse_prev_close", "applied": True,
+                           "raw_ratio": float(p.at[idx, "close"] / p.at[idx, "last_close"])})
+
+    p["ret"] = p["close"] / (p["last_close"] * factor) - 1.0
     p.loc[first, "ret"] = np.nan
 
     # Backward adjustment: adj_close_t = close_T / prod_{s=t+1..T}(1 + ret_s)
-    growth = (1.0 + p["ret"].fillna(0.0))
-    log_g = np.log(growth)
+    log_g = np.log1p(p["ret"].fillna(0.0))
     later = log_g.groupby(p[id_col]).transform(lambda s: s[::-1].cumsum()[::-1]) - log_g
-    last_close = p.groupby(id_col)["close"].transform("last")
-    p["adj_close"] = last_close / np.exp(later)
+    p["adj_close"] = p.groupby(id_col)["close"].transform("last") / np.exp(later)
 
-    suspects = p.loc[~first & (p["ret"].abs() > max_abs_return), [id_col, "date", "prev_close", "close", "ret"]]
-    return p.reset_index(drop=True), suspects.reset_index(drop=True)
+    suspects = p.loc[~first & (p["ret"].abs() > max_abs_return), [id_col, "date", "last_close", "close", "ret"]]
+    audit = pd.DataFrame(audit_rows, columns=[id_col, "date", "factor", "source", "applied", "raw_ratio"])
+    return p.drop(columns=["last_close", "last_date"]), audit, suspects.reset_index(drop=True)

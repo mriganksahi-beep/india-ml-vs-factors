@@ -9,7 +9,7 @@
 | Input | Source | Why |
 |---|---|---|
 | Daily prices, volumes | NSE equity bhavcopy (one file per trading day) | Lists every traded stock, including ones later delisted, merged or dropped from the index |
-| Corporate-action adjustment | NSE's corporate-action list from its daily PR archive (in progress) | NSE's bhavcopy previous close is not adjusted for splits and bonuses, so ex-dates must be adjusted explicitly |
+| Corporate-action adjustment | NSE's corporate-action list (Bc files in its daily PR archive) | NSE's bhavcopy previous close is not adjusted for splits and bonuses, so ex-dates must be adjusted explicitly |
 | Index membership over time | NSE Indices press releases (each event linked to its PDF), anchored on the official current Nifty 500 list | The universe on each date is the index as it was then, not as it is today |
 | Symbol changes | NSE symbol-change file | One stable identity per company across renames |
 

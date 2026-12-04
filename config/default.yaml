@@ -17,9 +17,16 @@ bhavcopy:
   request_pause_seconds: 0.4
 
 adjustment:
-  # A day is treated as a corporate-action adjustment when NSE's previous close
-  # differs from the stock's last traded close by more than this relative amount.
+  # NSE's previous close is used as an adjustment only where it differs from the
+  # stock's last traded close by more than this and no listed corporate action applies.
   ca_tolerance: 0.0005
+  # Well-known ex-dates: after adjustment each must look like an ordinary trading day,
+  # otherwise the price build stops. [stock, ex-date, description]
+  known_events:
+    - [RELIANCE, "2017-09-07", "bonus 1:1"]
+    - [INFY, "2018-09-04", "bonus 1:1"]
+    - [TCS, "2018-05-31", "bonus 1:1"]
+    - [IRCTC, "2021-10-28", "split 10 -> 2"]
 
 membership:
   index_name: "NIFTY 500"
