@@ -11,6 +11,20 @@ from imvf.data.corporate_actions import build_events, parse_purpose
     ("FV SPLIT FROM RS 10 TO RS 2", 0.2, "fv_change"),
     ("FACE VALUE SPLIT (SUB-DIVISION) - FROM RS 10/- PER SHARE TO RS 1/- PER SHARE", 0.1, "fv_change"),
     ("STOCK SPLIT FRM RS.10 TO RS.5", 0.5, "fv_change"),
+    # wordings seen in NSE's Bc files
+    ("FVSPLT FRM RS 10 TO RS 2", 0.2, "fv_change"),            # IRCTC 2021
+    ("FV SPLIT RS.10 TO RS.2", 0.2, "fv_change"),
+    ("FVSPLT FRM RS 10 TO RE 1", 0.1, "fv_change"),
+    ("FV SPLIT RS.2/- TO RE.1/-", 0.5, "fv_change"),
+    ("FV SPLT FRM RS 10 TO 2", 0.2, "fv_change"),
+    ("FV SPLT FRM RS 10TO RS 2", 0.2, "fv_change"),
+    ("FV SPLT-FRM-RS 10 TO RS 5", 0.5, "fv_change"),
+    ("SUB DIV FRM RS 10 TO RS 2", 0.2, "fv_change"),
+    ("CONSOLIDATION RE1 TO RS10", 10.0, "fv_change"),
+    ("DIV-2.50/FV SPL RS10TORS2", 0.2, "fv_change"),
+    ("BON1:1/FVSPLTFRMRS5TORS2", 0.2, "bonus+fv_change"),
+    ("BON 1:3/SPLIT RS.10TORS.5", 0.375, "bonus+fv_change"),
+    ("BONUS 1:1/FV SPL 10 TO 2", 0.1, "bonus+fv_change"),
     ("CONSOLIDATION OF SHARES FROM RS 1 TO RS 10", 10.0, "fv_change"),
     ("BONUS 1:1 AND FV SPLIT FROM RS 10 TO RS 5", 0.25, "bonus+fv_change"),
 ])
@@ -25,6 +39,10 @@ def test_price_actions(text, factor, kind):
     ("RIGHTS 1:10 @PRM RS 95/-", "not_adjusted"),
     ("SCHEME OF AMALGAMATION", "not_adjusted"),
     ("BONUS ISSUE", "unparsed"),              # ratio missing: must be reviewed, not guessed
+    ("SPLIT- 5 WRNT : 1 WRNT", "unparsed"),   # warrants, no face values: review
+    ("PART REDM FV 600 TO 200", "not_price_action"),   # bond partial redemption, not a split
+    ("PART REDM 40% FV RS.1000", "not_price_action"),
+    ("SCHEME OF ARRANGEMENT", "not_adjusted"),
 ])
 def test_non_adjusting_and_unreadable(text, kind):
     f, k = parse_purpose(text)
@@ -87,3 +105,13 @@ def test_dash_and_month_name_dates_and_unalignable_lines():
     assert parse_nse_date(df["EX_DT"][0]) == pd.Timestamp("2016-05-02")
     assert parse_nse_date(df["EX_DT"][1]) == pd.Timestamp("2011-03-08")
     assert pd.isna(parse_nse_date(" "))
+
+
+def test_demerger_wordings_and_iso_dates():
+    from imvf.data.corporate_actions import parse_nse_date, read_bc_csv
+    for text in ["DEMERGER", "SCHEME OF DEMERGER", "MERGER/DEMERGER", "SCH OF ARRANGMNT/DEMERGER", "CAP RED/DEMERGER"]:
+        assert parse_purpose(text)[1] == "demerger", text
+    raw = ("SERIES,SYMBOL,SECURITY,RECORD_DT,BC_STRT_DT,BC_END_DT,EX_DT,ND_STRT_DT,ND_END_DT,PURPOSE\n"
+           "EQ,VEDL,Vedanta Limited,2026-05-01,,,2026-04-30,,,DEMERGER\n").encode()
+    df, bad = read_bc_csv(raw)
+    assert bad == [] and parse_nse_date(df["EX_DT"][0]) == pd.Timestamp("2026-04-30")

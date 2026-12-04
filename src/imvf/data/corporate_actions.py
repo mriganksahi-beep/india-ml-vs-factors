@@ -33,12 +33,19 @@ from pathlib import Path
 import pandas as pd
 
 _NUM = r"(\d+(?:\.\d+)?)"
-BONUS = re.compile(rf"\bBONUS\b[^0-9]{{0,20}}{_NUM}\s*:\s*{_NUM}", re.I)
+# Purposes are matched with spaces removed, because NSE writes the same action as
+# "FV SPLIT RS.10 TO RS.2", "FVSPLT FRM RS 10 TO RE 1" and "BON1:1/FVSPLTFRMRS5TORS2".
+BONUS = re.compile(rf"BON(?:US)?(?:ISSUE)?[^0-9]{{0,6}}{_NUM}:{_NUM}")
 FV_CHANGE = re.compile(
-    rf"\b(SPLIT|SUB-?DIVISION|CONSOLIDATION)\b.*?\bFR(?:O)?M\b[^0-9]{{0,15}}{_NUM}.*?\bTO\b[^0-9]{{0,15}}{_NUM}", re.I)
-MENTIONS_PRICE_ACTION = re.compile(r"\b(BONUS|SPLIT|SUB-?DIVISION|CONSOLIDATION)\b", re.I)
-DEMERGER = re.compile(r"\bDE-?MERGER\b", re.I)
-NOT_ADJUSTED = re.compile(r"\b(RIGHTS|SCHEME|ARRANGEMENT|AMALGAMATION)\b", re.I)
+    rf"(?:FVSPLIT|FVSPLT|FVSPL|SPLIT|SPLT|SUB-?DIVISION|SUB-?DIV|CONSOLIDATION|CONSOL)"
+    rf"[^0-9]{{0,40}}?{_NUM}[^0-9]{{0,12}}?TO[^0-9]{{0,6}}?{_NUM}")
+MENTIONS_PRICE_ACTION = re.compile(r"BONUS|BON\d|SPLIT|SPLT|SUB-?DIV|CONSOL")
+DEMERGER = re.compile(r"DE-?MERGER")
+NOT_ADJUSTED = re.compile(r"RIGHTS|SCHEME|SCHME|ARRANGEMENT|ARRANGMNT|AMALGAMATION|ACQUISITION")
+
+
+def _compact(purpose: str) -> str:
+    return re.sub(r"\s+", "", str(purpose)).upper()
 
 
 def parse_purpose(purpose: str) -> tuple[float | None, str]:
@@ -48,7 +55,7 @@ def parse_purpose(purpose: str) -> tuple[float | None, str]:
     "not_adjusted" (rights/demerger etc.), "unparsed" (mentions a split/bonus but
     the ratio could not be read: needs review).
     """
-    text = " ".join(str(purpose).split())
+    text = _compact(purpose)
     factor, kinds = 1.0, []
     m = BONUS.search(text)
     if m:
@@ -58,7 +65,7 @@ def parse_purpose(purpose: str) -> tuple[float | None, str]:
             kinds.append("bonus")
     m = FV_CHANGE.search(text)
     if m:
-        old, new = float(m.group(2)), float(m.group(3))
+        old, new = float(m.group(1)), float(m.group(2))
         if old > 0 and new > 0 and old != new:
             factor *= new / old
             kinds.append("fv_change")
@@ -73,9 +80,10 @@ def parse_purpose(purpose: str) -> tuple[float | None, str]:
     return None, "not_price_action"
 
 
-# NSE has written dates as 03/05/2016, 03-05-2016 and 03-MAY-2016 in different years.
-_DATE_OR_BLANK = re.compile(r"^\s*(\d{1,2}[/-](?:\d{1,2}|[A-Za-z]{3})[/-]\d{2,4})?\s*$")
-_DATE_FORMATS = ["%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y", "%d/%m/%y", "%d-%m-%y", "%d-%b-%y"]
+# NSE has written dates as 03/05/2016, 03-05-2016, 03-MAY-2016 and (from late 2025) 2016-05-03.
+_DATE_OR_BLANK = re.compile(
+    r"^\s*(\d{1,2}[/-](?:\d{1,2}|[A-Za-z]{3})[/-]\d{2,4}|\d{4}-\d{2}-\d{2})?\s*$")
+_DATE_FORMATS = ["%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y", "%d/%m/%y", "%d-%m-%y", "%d-%b-%y", "%Y-%m-%d"]
 
 
 def parse_nse_date(text: str) -> pd.Timestamp:
