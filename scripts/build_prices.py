@@ -44,8 +44,12 @@ def main() -> None:
         except Exception as exc:
             failed.append((f.name, str(exc)))
     if failed:
-        pd.DataFrame(failed, columns=["file", "error"]).to_csv(interim / "parse_failures.csv", index=False)
-        raise SystemExit(f"{len(failed)} files failed to parse; see parse_failures.csv (nothing written)")
+        fails = pd.DataFrame(failed, columns=["file", "error"])
+        fails.to_csv(interim / "parse_failures.csv", index=False)
+        fails["cause"] = fails["error"].str.slice(0, 90)
+        summary = fails.groupby("cause")["file"].agg(["count", "min", "max"]).sort_values("count", ascending=False)
+        print(summary.to_string())
+        raise SystemExit(f"{len(failed)} files failed to parse; causes above, full list in parse_failures.csv (nothing written)")
     panel = one_row_per_symbol(pd.concat(frames, ignore_index=True), series)
     print(f"parsed {len(files)} sessions, {len(panel):,} rows, {panel['symbol'].nunique()} symbols")
 

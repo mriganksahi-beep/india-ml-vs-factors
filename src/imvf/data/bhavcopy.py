@@ -101,22 +101,29 @@ def parse_bhavcopy(raw: bytes, series: list[str]) -> pd.DataFrame:
     fmt = _detect_format(list(df.columns))
     mapping = LEGACY_COLUMNS if fmt == "legacy" else UDIFF_COLUMNS
 
-    missing = [c for c in mapping if c not in df.columns]
+    # Trade count and ISIN are not used by any calculation and are absent from
+    # some older files; every other column is required.
+    optional = {"TOTALTRADES", "ISIN", "TtlNbOfTxsExctd"}
+    missing = [c for c in mapping if c not in df.columns and c not in optional]
     if missing:
         raise ValueError(f"{fmt} bhavcopy missing columns {missing}")
+    for c in mapping:
+        if c not in df.columns:
+            df[c] = pd.NA
 
     if fmt == "udiff" and "FinInstrmTp" in df.columns:
         # The UDiFF CM file can carry non-equity instruments; keep equities only.
         df = df[df["FinInstrmTp"].str.strip() == "STK"]
 
     out = df[list(mapping)].rename(columns=mapping)
-    for col in ("symbol", "series", "isin"):
+    for col in ("symbol", "series"):
         out[col] = out[col].str.strip()
+    out["isin"] = out["isin"].astype("string").str.strip()
     out = out[out["series"].isin(series)].copy()
 
-    numeric = ["open", "high", "low", "close", "prev_close", "volume", "turnover_inr", "trades"]
-    for col in numeric:
+    for col in ["open", "high", "low", "close", "prev_close", "volume", "turnover_inr"]:
         out[col] = pd.to_numeric(out[col].str.strip(), errors="raise")
+    out["trades"] = pd.to_numeric(out["trades"].astype("string").str.strip(), errors="coerce")
 
     out["date"] = pd.to_datetime(out["date"].str.strip(), format="mixed", dayfirst=False)
     n_dates = out["date"].nunique()

@@ -51,6 +51,9 @@ def main() -> None:
             result = None
             for url in candidate_urls(d):
                 result = client.get(url)
+                if result.status == "ok" and not result.content.startswith(b"PK"):
+                    # NSE sometimes answers 200 with an HTML page; that is not a file.
+                    result.status, result.detail, result.content = "error", "HTTP 200 but not a zip", None
                 if result.status == "ok":
                     break
             if result.status == "ok":

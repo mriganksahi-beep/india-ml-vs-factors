@@ -57,7 +57,7 @@ def test_unknown_format_raises():
 
 
 def test_missing_column_raises():
-    broken = LEGACY.replace("TOTALTRADES", "XX")
+    broken = LEGACY.replace("TOTTRDVAL", "XX")
     with pytest.raises(ValueError, match="missing columns"):
         parse_bhavcopy(_zip(broken), series=["EQ"])
 
@@ -74,3 +74,9 @@ def test_one_row_per_symbol_prefers_eq():
                        "series": ["BE", "EQ"], "close": [1.0, 2.0]})
     out = one_row_per_symbol(df, ["EQ", "BE", "BZ"])
     assert out["series"].tolist() == ["EQ"]
+
+
+def test_old_legacy_file_without_trades_and_isin_parses():
+    old = "SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,\nAAA,EQ,10,11,9,10.5,10.5,10,1000,10500,04-JAN-2010,\n"
+    df = parse_bhavcopy(_zip(old), series=["EQ"])
+    assert df.loc[0, "close"] == 10.5 and pd.isna(df.loc[0, "trades"]) and pd.isna(df.loc[0, "isin"])
