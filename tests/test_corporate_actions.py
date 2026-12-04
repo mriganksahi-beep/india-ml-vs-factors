@@ -60,7 +60,8 @@ def test_bc_rows_with_unquoted_commas():
            "EQ,ABC,Abc Ltd,01/02/2019,,,31/01/2019,,,BONUS 1:1\n"
            "EQ,XYZ,Xyz Industries, Ltd,,05/03/2019,10/03/2019,04/03/2019,,,AGM/DIV-RS 2, BONUS 1:2\n"
            "EQ,QRS,Qrs Ltd,12/06/2020,,,11/06/2020,,,FV SPLIT FROM RS 10, TO RS 2\n").encode()
-    df = read_bc_csv(raw)
+    df, bad = read_bc_csv(raw)
+    assert bad == []
     assert df["SECURITY"].tolist() == ["Abc Ltd", "Xyz Industries, Ltd", "Qrs Ltd"]
     assert df["EX_DT"].tolist() == ["31/01/2019", "04/03/2019", "11/06/2020"]
     assert df["PURPOSE"].tolist()[1] == "AGM/DIV-RS 2, BONUS 1:2"
@@ -72,3 +73,17 @@ def test_demerger_is_kept_as_an_event():
     assert parse_purpose("SCHEME OF ARRANGEMENT - DE-MERGER")[1] == "demerger"
     events, _ = build_events(_bc([("RAYMOND", "2025-05-14", "DEMERGER", "a")]))
     assert events["kind"].tolist() == ["demerger"] and events["factor"].isna().all()
+
+
+def test_dash_and_month_name_dates_and_unalignable_lines():
+    from imvf.data.corporate_actions import parse_nse_date, read_bc_csv
+    raw = ("SERIES,SYMBOL,SECURITY,RECORD_DT,BC_STRT_DT,BC_END_DT,EX_DT,ND_STRT_DT,ND_END_DT,PURPOSE\n"
+           "BE,DISHMAN,DISHMAN PHARMA & CHEM LTD,03-05-2016, , ,02-05-2016, , ,BONUS 1:1                \n"
+           "EQ,OLD,Old Ltd,,10-MAR-2011,12-MAR-2011,08-MAR-2011,,,BONUS 1:2\n"
+           "EQ,BROKEN,this line has no date block\n").encode()
+    df, bad = read_bc_csv(raw)
+    assert df["SYMBOL"].tolist() == ["DISHMAN", "OLD"]
+    assert bad == ["EQ,BROKEN,this line has no date block"]
+    assert parse_nse_date(df["EX_DT"][0]) == pd.Timestamp("2016-05-02")
+    assert parse_nse_date(df["EX_DT"][1]) == pd.Timestamp("2011-03-08")
+    assert pd.isna(parse_nse_date(" "))

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import re
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -72,7 +73,20 @@ def parse_purpose(purpose: str) -> tuple[float | None, str]:
     return None, "not_price_action"
 
 
-_DATE_OR_BLANK = re.compile(r"^\s*(\d{1,2}/\d{1,2}/\d{4})?\s*$")
+# NSE has written dates as 03/05/2016, 03-05-2016 and 03-MAY-2016 in different years.
+_DATE_OR_BLANK = re.compile(r"^\s*(\d{1,2}[/-](?:\d{1,2}|[A-Za-z]{3})[/-]\d{2,4})?\s*$")
+_DATE_FORMATS = ["%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y", "%d/%m/%y", "%d-%m-%y", "%d-%b-%y"]
+
+
+def parse_nse_date(text: str) -> pd.Timestamp:
+    """Parse one NSE date in any of the formats above; NaT if blank or unreadable."""
+    t = str(text).strip()
+    for fmt in _DATE_FORMATS:
+        try:
+            return pd.Timestamp(datetime.strptime(t, fmt))
+        except ValueError:
+            continue
+    return pd.NaT
 BC_HEADER = ["SERIES", "SYMBOL", "SECURITY", "RECORD_DT", "BC_STRT_DT", "BC_END_DT",
              "EX_DT", "ND_STRT_DT", "ND_END_DT", "PURPOSE"]
 
@@ -93,26 +107,35 @@ def split_bc_line(line: str) -> list[str] | None:
     return None
 
 
-def read_bc_csv(raw: bytes) -> pd.DataFrame:
-    """Read one Bc file. Rows that cannot be aligned raise, with the offending line."""
+def read_bc_csv(raw: bytes) -> tuple[pd.DataFrame, list[str]]:
+    """Read one Bc file. Returns (rows, lines that could not be aligned).
+
+    Unaligned lines are returned, not dropped silently: the caller writes them to
+    a review file and prints how many there were.
+    """
     lines = raw.decode("latin-1").splitlines()
     header = [h.strip().upper() for h in lines[0].split(",")]
     if header[:10] != BC_HEADER:
         raise ValueError(f"unexpected Bc header {header}")
-    rows = []
-    for n, line in enumerate(lines[1:], start=2):
+    rows, bad = [], []
+    for line in lines[1:]:
         if not line.strip():
             continue
         parts = split_bc_line(line)
         if parts is None:
-            raise ValueError(f"cannot align Bc line {n}: {line[:120]!r}")
+            bad.append(line.strip())
+            continue
         rows.append([x.strip() for x in parts])
-    return pd.DataFrame(rows, columns=BC_HEADER)
+    return pd.DataFrame(rows, columns=BC_HEADER), bad
 
 
-def read_bc_files(pr_dir: Path) -> pd.DataFrame:
-    """Collect every Bc*.csv inside the PR zips: symbol, ex_date, purpose, source file."""
-    frames = []
+def read_bc_files(pr_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Collect every Bc*.csv inside the PR zips.
+
+    Returns (rows, unaligned): rows has symbol, ex_date, purpose, source;
+    unaligned lists lines whose fields could not be located, with their file.
+    """
+    frames, unaligned = [], []
     for z in sorted(pr_dir.glob("*/PR*.zip")):
         with zipfile.ZipFile(z) as zf:
             names = [n for n in zf.namelist() if n.lower().startswith("bc") and n.lower().endswith(".csv")]
@@ -121,9 +144,10 @@ def read_bc_files(pr_dir: Path) -> pd.DataFrame:
                 if not raw.strip():
                     continue
                 try:
-                    df = read_bc_csv(raw)
+                    df, bad = read_bc_csv(raw)
                 except ValueError as exc:
                     raise ValueError(f"{z.name}/{n}: {exc}") from exc
+                unaligned += [{"source": z.name, "line": b} for b in bad]
                 frames.append(pd.DataFrame({"symbol": df["SYMBOL"].str.strip().str.upper(),
                                             "ex_date": df["EX_DT"].str.strip(),
                                             "purpose": df["PURPOSE"].str.strip(),
@@ -131,8 +155,8 @@ def read_bc_files(pr_dir: Path) -> pd.DataFrame:
     if not frames:
         raise ValueError(f"no Bc files found under {pr_dir}")
     out = pd.concat(frames, ignore_index=True)
-    out["ex_date"] = pd.to_datetime(out["ex_date"], format="%d/%m/%Y", errors="coerce")
-    return out
+    out["ex_date"] = out["ex_date"].map(parse_nse_date)
+    return out, pd.DataFrame(unaligned, columns=["source", "line"])
 
 
 def build_events(bc: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:

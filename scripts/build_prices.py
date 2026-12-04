@@ -16,6 +16,7 @@ Outputs (data/interim/, not committed):
                             turnover_inr, trades, ret, adj_close
   ca_events.csv             parsed corporate actions (symbol, ex-date, factor, purpose)
   ca_review.csv             corporate-action texts that could not be read or conflict
+  bc_unaligned.csv          corporate-action lines whose columns could not be located
   adjustments_audit.csv     every factor considered, its source, and whether it was applied
   return_suspects.csv       non-first-day |return| > 50%, for review (kept in the data)
   calendar_audit.csv        stocks traded per session vs local median; thin sessions flagged
@@ -68,7 +69,9 @@ def main() -> None:
         raise SystemExit(f"{dup.sum()} rows map two symbols to one stock on the same day:\n{sample}")
 
     resolver = SymbolResolver(changes)
-    bc = read_bc_files(raw_dir.parent / "pr")
+    bc, unaligned = read_bc_files(raw_dir.parent / "pr")
+    unaligned.to_csv(interim / "bc_unaligned.csv", index=False)
+    print(f"corporate-action lines that could not be read: {len(unaligned)} (listed in bc_unaligned.csv)")
     ca_events, ca_review = build_events(bc)
     ca_events["stock_id"] = [resolver.resolve(s, d) for s, d in zip(ca_events["symbol"], ca_events["ex_date"])]
     print(f"corporate-action list rows: {len(bc):,}; price-adjusting events: {len(ca_events)}; "
