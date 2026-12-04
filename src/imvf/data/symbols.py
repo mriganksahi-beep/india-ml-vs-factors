@@ -40,6 +40,12 @@ def load_symbol_changes(path: str) -> pd.DataFrame:
         "new": raw["new"].str.strip().str.upper(),
         "change_date": parsed,
     })
+    self_maps = out["old"] == out["new"]
+    if self_maps.any():
+        # Rows renaming a symbol to itself carry no information and would loop.
+        print(f"symbol changes: ignoring {int(self_maps.sum())} rows that map a symbol to itself "
+              f"(e.g. {out.loc[self_maps, 'old'].head(3).tolist()})")
+        out = out[~self_maps]
     return out.sort_values("change_date").reset_index(drop=True)
 
 
@@ -62,8 +68,14 @@ class SymbolResolver:
         """
         current, when = symbol.strip().upper(), pd.Timestamp(as_of)
         seen = set()
+        first = True
         while True:
-            nxt = next(((d, new) for d, new in self._by_old.get(current, []) if d >= when), None)
+            # The first rename may fall on the observation date itself; each later
+            # one must come strictly after the previous rename, so a rename and its
+            # reversal on the same day cannot loop.
+            nxt = next(((d, new) for d, new in self._by_old.get(current, [])
+                        if (d >= when if first else d > when)), None)
+            first = False
             if nxt is None:
                 return current
             key = (current, nxt[0])

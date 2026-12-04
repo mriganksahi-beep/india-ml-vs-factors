@@ -47,3 +47,13 @@ def test_load_symbol_changes_with_and_without_header(tmp_path):
         ch = load_symbol_changes(str(p))
         assert ch["old"].tolist() == ["AAA", "BBB"]
         assert ch["change_date"].tolist() == list(pd.to_datetime(["2015-06-01", "2020-01-01"]))
+
+
+def test_self_maps_and_same_day_reversals_do_not_loop(tmp_path):
+    f = tmp_path / "c.csv"
+    f.write_text("Q Ltd,QUALITY,QUALITY,01-JAN-2018\nX Ltd,AAA,BBB,01-JAN-2019\nX Ltd,BBB,AAA,01-JAN-2019\n")
+    ch = load_symbol_changes(str(f))
+    assert "QUALITY" not in ch["old"].tolist()             # self-map dropped
+    r = SymbolResolver(ch)
+    assert r.resolve("QUALITY", "2017-01-01") == "QUALITY"
+    assert r.resolve("AAA", "2018-06-01") == "BBB"         # same-day reversal is not followed back
