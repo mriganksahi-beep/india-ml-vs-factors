@@ -1,5 +1,11 @@
 """Corporate-action adjustment using only the bhavcopy itself.
 
+WARNING - assumption falsified on real data (2026-12-04): NSE's bhavcopy
+PREVCLOSE is NOT adjusted on split/bonus ex-dates (Reliance 2017, Infosys 2018,
+TCS 2018 and IRCTC 2021 all show -50% to -78% "returns"). This module will be
+replaced by adjustment from NSE's corporate-action list (scripts/fetch_pr_archive.py).
+Do not use its output for research.
+
 On an ex-date for a split, bonus or similar action, NSE publishes the stock's
 previous close already adjusted (PREVCLOSE). So, for each stock,
 
