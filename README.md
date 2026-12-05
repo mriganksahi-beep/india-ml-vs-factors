@@ -25,4 +25,4 @@ make test        # unit and point-in-time tests (no data needed)
 make data        # downloads NSE files, builds the adjusted panel and the membership table
 ```
 
-`notebooks/colab_data.ipynb` runs the same steps in Google Colab with data kept on Google Drive.
+`notebooks/run_all.ipynb` runs the same steps in Google Colab (Runtime → Run all), with data kept on Google Drive and a run summary written to `reports/` there.
