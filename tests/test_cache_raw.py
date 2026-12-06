@@ -35,11 +35,11 @@ BC = ("SERIES,SYMBOL,SECURITY,RECORD_DT,BC_STRT_DT,BC_END_DT,EX_DT,ND_STRT_DT,ND
 
 def _setup(tmp_path, monkeypatch):
     root = tmp_path / "data"
-    days = [("03-JAN-2012", "cm03JAN2012bhav.csv.zip", 10.5), ("09-JUL-2012", "cm09JUL2012bhav.csv.zip", 5.4)]
+    days = [("03-JAN-2012", "20120103.zip", 10.5), ("09-JUL-2012", "20120709.zip", 5.4)]   # names as fetch_bhavcopy.py saves them
     for day, fname, close in days:
         d = root / "raw" / "bhavcopy" / "2012"
         d.mkdir(parents=True, exist_ok=True)
-        (d / fname).write_bytes(_zip_bytes(fname[:-4], _bhav(day, close)))
+        (d / fname).write_bytes(_zip_bytes("cm.csv", _bhav(day, close)))
     for name in ["PR020712.zip", "PR030712.zip"]:       # the same Bc row listed on two days
         d = root / "raw" / "pr" / "2012"
         d.mkdir(parents=True, exist_ok=True)
@@ -69,7 +69,7 @@ def test_cache_matches_raw_and_resumes(tmp_path, monkeypatch):
 
     # A new download is picked up: only its chunk is rebuilt.
     d = root / "raw" / "bhavcopy" / "2012"
-    (d / "cm10JUL2012bhav.csv.zip").write_bytes(_zip_bytes("x.csv", _bhav("10-JUL-2012", 5.5)))
+    (d / "20120710.zip").write_bytes(_zip_bytes("x.csv", _bhav("10-JUL-2012", 5.5)))
     cache_raw.main()
     after = {p.name: p.stat().st_mtime_ns for p in cache.glob("*.parquet")}
     assert after["bhav_2012H1.parquet"] == stamps["bhav_2012H1.parquet"]

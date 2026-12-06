@@ -43,12 +43,11 @@ def _write_atomic(df: pd.DataFrame, path: Path) -> None:
 
 
 def _date_of_bhav(path: Path) -> pd.Timestamp:
-    """Session date from either NSE file name (cm01JAN2010bhav.csv.zip or BhavCopy_..._YYYYMMDD_...)."""
-    name = path.name
-    if name.lower().startswith("cm"):
-        return pd.to_datetime(name[2:11], format="%d%b%Y")
-    digits = [p for p in name.split("_") if p.isdigit() and len(p) == 8]
-    return pd.to_datetime(digits[0], format="%Y%m%d")
+    """Session date from the file name fetch_bhavcopy.py gives it: YYYYMMDD.zip."""
+    stem = path.name.split(".")[0]
+    if len(stem) != 8 or not stem.isdigit():
+        raise SystemExit(f"unexpected bhavcopy file name {path}; expected YYYYMMDD.zip")
+    return pd.to_datetime(stem, format="%Y%m%d")
 
 
 def _date_of_pr(path: Path) -> pd.Timestamp:
