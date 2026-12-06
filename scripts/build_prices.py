@@ -30,7 +30,8 @@ import pandas as pd
 
 from imvf.config import load_config, repo_path
 from imvf.data.adjust import add_adjusted_returns
-from imvf.data.corporate_actions import build_events, load_manual_events, merge_manual_events, read_bc_files
+from imvf.data.corporate_actions import (build_events, load_manual_events, merge_manual_events,
+                                         parse_nse_date, read_bc_files)
 from imvf.data.bhavcopy import one_row_per_symbol, parse_bhavcopy
 from imvf.data.symbols import SymbolResolver, load_symbol_changes
 
@@ -40,16 +41,11 @@ LIQUID_RANK = 600          # suspects among this many most-traded stocks are pri
 
 
 
-def main() -> None:
-    cfg = load_config()
-    raw_dir = repo_path(cfg["paths"]["raw_bhavcopy"])
-    interim = repo_path(cfg["paths"]["interim"])
-    interim.mkdir(parents=True, exist_ok=True)
-    series = cfg["bhavcopy"]["series"]
-
+def parse_raw_files(raw_dir, interim, series) -> pd.DataFrame:
+    """Parse every bhavcopy zip (slow off Google Drive; scripts/cache_raw.py does this once)."""
     files = sorted(raw_dir.glob("*/*.zip"))
     if not files:
-        raise SystemExit(f"no bhavcopy files under {raw_dir}; run scripts/fetch_bhavcopy.py first")
+        raise SystemExit(f"no bhavcopy files under {raw_dir} and no raw cache; run the fetch scripts first")
     frames, failed = [], []
     for f in files:
         try:
@@ -63,8 +59,50 @@ def main() -> None:
         summary = fails.groupby("cause")["file"].agg(["count", "min", "max"]).sort_values("count", ascending=False)
         print(summary.to_string())
         raise SystemExit(f"{len(failed)} files failed to parse; causes above, full list in parse_failures.csv (nothing written)")
-    panel = one_row_per_symbol(pd.concat(frames, ignore_index=True), series)
-    print(f"parsed {len(files)} sessions, {len(panel):,} rows, {panel['symbol'].nunique()} symbols")
+    return one_row_per_symbol(pd.concat(frames, ignore_index=True), series)
+
+
+def load_raw_cache(cache) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Read the chunks written by scripts/cache_raw.py; stop if any listed chunk is missing."""
+    manifest = pd.read_csv(cache / "manifest.csv")
+    missing = [c for c in manifest["chunk"] if not (cache / f"{c}.parquet").exists()]
+    if missing:
+        raise SystemExit(f"raw cache incomplete, missing {missing}; re-run scripts/cache_raw.py")
+    bhav = [c for c in manifest["chunk"] if c.startswith("bhav_")]
+    bcs = [c for c in manifest["chunk"] if c.startswith("bc_")]
+    panel = pd.concat([pd.read_parquet(cache / f"{c}.parquet") for c in bhav], ignore_index=True)
+    got = manifest.set_index("chunk")["rows"]
+    if len(panel) != got[bhav].sum():
+        raise SystemExit(f"raw cache rows {len(panel):,} differ from manifest {got[bhav].sum():,}")
+    if panel.duplicated(["date", "symbol"]).any():
+        raise SystemExit("raw cache has a symbol twice on one day; chunks overlap")
+    bc = pd.concat([pd.read_parquet(cache / f"{c}.parquet") for c in bcs], ignore_index=True)
+    # Rows repeat across year files until their ex-date passes; keep the first listing.
+    bc["_order"] = pd.to_datetime(bc["source"].str[2:8], format="%d%m%y")
+    bc = (bc.sort_values("_order").drop_duplicates(["symbol", "ex_date_text", "purpose"])
+          .drop(columns="_order").reset_index(drop=True))
+    bc["ex_date"] = bc.pop("ex_date_text").map(parse_nse_date)
+    un = [pd.read_csv(f) for f in sorted(cache.glob("bc_unaligned_*.csv"))]
+    unaligned = pd.concat(un, ignore_index=True) if un else pd.DataFrame(columns=["source", "line"])
+    return panel, bc[["symbol", "ex_date", "purpose", "source"]], unaligned
+
+
+def main() -> None:
+    cfg = load_config()
+    raw_dir = repo_path(cfg["paths"]["raw_bhavcopy"])
+    interim = repo_path(cfg["paths"]["interim"])
+    interim.mkdir(parents=True, exist_ok=True)
+    series = cfg["bhavcopy"]["series"]
+
+    cache = interim / "raw_cache"
+    if (cache / "manifest.csv").exists():
+        panel, bc, unaligned = load_raw_cache(cache)
+        print(f"read raw cache: {panel['date'].nunique()} sessions, {len(panel):,} rows, "
+              f"{panel['symbol'].nunique()} symbols; {len(bc):,} distinct corporate-action rows")
+    else:
+        panel = parse_raw_files(raw_dir, interim, series)
+        bc, unaligned = read_bc_files(raw_dir.parent / "pr")
+        print(f"parsed {panel['date'].nunique()} sessions, {len(panel):,} rows, {panel['symbol'].nunique()} symbols")
 
     changes = load_symbol_changes(str(repo_path(cfg["paths"]["reference"]) / "symbol_changes.csv"))
     panel["stock_id"] = SymbolResolver(changes).resolve_frame(panel)
@@ -74,7 +112,6 @@ def main() -> None:
         raise SystemExit(f"{dup.sum()} rows map two symbols to one stock on the same day:\n{sample}")
 
     resolver = SymbolResolver(changes)
-    bc, unaligned = read_bc_files(raw_dir.parent / "pr")
     unaligned.to_csv(interim / "bc_unaligned.csv", index=False)
     print(f"corporate-action lines that could not be read: {len(unaligned)} (listed in bc_unaligned.csv)")
     ca_events, ca_review = build_events(bc)

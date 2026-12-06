@@ -25,4 +25,4 @@ make test        # unit and point-in-time tests (no data needed)
 make data        # downloads NSE files, builds the adjusted panel and the membership table
 ```
 
-`notebooks/run_all.ipynb` runs the same steps in Google Colab (Runtime → Run all), with data kept on Google Drive and a run summary written to `reports/` there.
+`notebooks/run_all.ipynb` runs the download steps in Google Colab (Runtime → Run all) and turns the raw files into small, resumable parquet chunks on Google Drive (`scripts/cache_raw.py`); `scripts/build_prices.py` reads those chunks when present, so the rest of the pipeline runs anywhere in minutes.
