@@ -59,7 +59,9 @@ def parse_raw_files(raw_dir, interim, series) -> pd.DataFrame:
         summary = fails.groupby("cause")["file"].agg(["count", "min", "max"]).sort_values("count", ascending=False)
         print(summary.to_string())
         raise SystemExit(f"{len(failed)} files failed to parse; causes above, full list in parse_failures.csv (nothing written)")
-    return one_row_per_symbol(pd.concat(frames, ignore_index=True), series)
+    panel = one_row_per_symbol(pd.concat(frames, ignore_index=True), series)
+    panel["date"] = panel["date"].astype("datetime64[ns]")   # same resolution as the cache path
+    return panel
 
 
 def load_raw_cache(cache) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
