@@ -71,6 +71,7 @@ def load_raw_cache(cache) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     bhav = [c for c in manifest["chunk"] if c.startswith("bhav_")]
     bcs = [c for c in manifest["chunk"] if c.startswith("bc_")]
     panel = pd.concat([pd.read_parquet(cache / f"{c}.parquet") for c in bhav], ignore_index=True)
+    panel["date"] = panel["date"].astype("datetime64[ns]")   # parquet may store microseconds
     got = manifest.set_index("chunk")["rows"]
     if len(panel) != got[bhav].sum():
         raise SystemExit(f"raw cache rows {len(panel):,} differ from manifest {got[bhav].sum():,}")

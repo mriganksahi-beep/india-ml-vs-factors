@@ -52,6 +52,11 @@ def add_adjusted_returns(panel: pd.DataFrame, ca_events: pd.DataFrame | None = N
         raise ValueError(f"non-positive prices in {len(bad)} rows, e.g. {bad.head(3).to_dict('records')}")
 
     p = panel.sort_values([id_col, "date"]).reset_index(drop=True)
+    # One datetime resolution on both sides of every as-of merge (pandas 3 reads
+    # parquet and parses strings at microsecond resolution, numpy defaults to ns).
+    p["date"] = p["date"].astype("datetime64[ns]")
+    if ca_events is not None:
+        ca_events = ca_events.assign(ex_date=ca_events["ex_date"].astype("datetime64[ns]"))
     p["last_close"] = p.groupby(id_col)["close"].shift(1)
     p["last_date"] = p.groupby(id_col)["date"].shift(1)
     first = p["last_close"].isna()
