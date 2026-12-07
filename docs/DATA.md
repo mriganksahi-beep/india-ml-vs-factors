@@ -58,6 +58,7 @@ Changes are parsed from the press releases and resolved to stable stock ids. The
 4. **Liquidity is thin early on.** The median member traded about ₹2–5 crore a day in 2011–2016, against ₹60–70 crore in 2024–26. Cost assumptions must scale with liquidity.
 5. **REITs/InvITs** (EMBASSY, BIRET, BAGMANE) recently entered the official list. They trade outside the equity series, so they have no prices here and fall out of the universe.
 6. **Suspensions.** A return can span a long trading gap; the data report counts these. Within the top 500 they are rare.
+7. **"Permitted to Trade" securities.** Some BSE-listed companies traded on NSE only under NSE's "Permitted to Trade" category. NSE withdrew it from 26 Oct 2023 (circular NSE/CML/58560), so GOODYEAR, GRAUWEIL, KENNAMET, KIRLFER, KOVAI and NOVARTIND have no NSE rows from 2023-10-26 until 2026-04-20 (when they reappear). KIRLFER left the Nifty 500 on the same date, which the membership file records. The gap is real, not a data error.
 
 ## Reproduce
 
