@@ -1,0 +1,100 @@
+{
+  "coverage": {
+    "score_lgbm_20": 1.0,
+    "score_ridge_20": 1.0,
+    "momentum": 0.9798668009014444,
+    "blend": 1.0,
+    "fwd_20": 0.9893866425635883
+  },
+  "ic_vs_stored": {
+    "lgbm_20": {
+      "days": 1959,
+      "stored_missing": 0,
+      "max_abs_diff_vs_stored": 0.0
+    },
+    "ridge_20": {
+      "days": 1959,
+      "stored_missing": 0,
+      "max_abs_diff_vs_stored": 0.0
+    },
+    "momentum": {
+      "days": 1959,
+      "stored_missing": 0,
+      "max_abs_diff_vs_stored": 0.0
+    },
+    "blend": {
+      "days": 1959,
+      "stored_missing": 0,
+      "max_abs_diff_vs_stored": 0.0
+    }
+  },
+  "spot_a": {
+    "date": "2019-07-01",
+    "scipy": {
+      "lgbm_20": [
+        0.3570026466159287,
+        500
+      ],
+      "ridge_20": [
+        0.34482560330241324,
+        500
+      ],
+      "momentum": [
+        0.27932533952193705,
+        490
+      ]
+    },
+    "lgbm_minus_mom_scipy": 0.07767730709399162,
+    "lgbm_minus_mom_pipeline": 0.07767730709399162,
+    "ridge_minus_mom_scipy": 0.06550026378047619,
+    "ridge_minus_mom_pipeline": 0.06550026378047619
+  },
+  "c": {
+    "mirror": {
+      "year": 2021,
+      "rows": 124000,
+      "best_iteration": 1,
+      "max_abs_diff_vs_stored": 0.0
+    },
+    "coverage": {
+      "score_lgbm_20_val252": 1.0,
+      "score_lgbm_20_fixed": 1.0
+    },
+    "spot": {
+      "date": "2019-07-01",
+      "n": 500,
+      "scipy": 0.3189616598466393,
+      "pipeline": 0.3189616598466393
+    },
+    "leak_window": {
+      "test_year": 2021,
+      "horizon": 20,
+      "train_first": "2014-01-01",
+      "train_last": "2019-11-29",
+      "train_last_label_exit": "2019-12-31",
+      "val_first": "2020-01-01",
+      "val_last_signal": "2020-12-01",
+      "val_last_label_exit": "2020-12-31",
+      "val_block_last": "2020-12-31",
+      "test_first": "2021-01-01",
+      "test_last": "2021-12-31",
+      "purge_sessions_train": 21,
+      "purge_sessions_val": 21,
+      "n_train": 729225,
+      "n_val": 115627,
+      "n_test": 124000,
+      "n_train_purged_or_unlabelled": 10500,
+      "n_val_purged_or_unlabelled": 10500,
+      "best_iteration": 7
+    },
+    "universe": {
+      "stock": "UNITECH",
+      "membership_end": "2018-09-28",
+      "scored_rows": 679,
+      "last_scored": "2018-09-27",
+      "rows_on_or_after_exit": 0,
+      "traded_sessions_after_exit_to_2023_12_29": 1300
+    },
+    "n_fixed": 22
+  }
+}

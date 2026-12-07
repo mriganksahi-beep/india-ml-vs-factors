@@ -1,0 +1,3 @@
+comparison,ann_min,ann_median,ann_max,offsets_positive,offsets
+lgbm_20 - momentum,-0.051602,-0.029598,-0.002795,0,20
+ridge_20 - momentum,-0.075674,-0.045205,-0.010398,0,20

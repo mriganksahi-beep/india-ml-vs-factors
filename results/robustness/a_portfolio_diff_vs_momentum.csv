@@ -1,0 +1,5 @@
+level,comparison,variant,periods,mean_per_period,ann,ann_ci_low,ann_ci_high,share_periods_positive
+net_base_top_minus_universe,lgbm_20 - momentum,offset 0,98,-0.002212,-0.027876,-0.109891,0.049303,0.438776
+net_base_top_minus_universe,lgbm_20 - momentum,mean of 20 offsets (by period k),98,-0.002288,-0.028831,-0.099391,0.042918,0.438776
+net_base_top_minus_universe,ridge_20 - momentum,offset 0,98,-0.002091,-0.026348,-0.103612,0.053947,0.469388
+net_base_top_minus_universe,ridge_20 - momentum,mean of 20 offsets (by period k),98,-0.003637,-0.045822,-0.122218,0.032484,0.408163

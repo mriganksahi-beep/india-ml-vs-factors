@@ -1,0 +1,17 @@
+row_index,name,periods,sharpe_ann,logged_sharpe_ann,sharpe_per_period
+107,lgbm_20__top_minus_universe_highliq,98,0.118507,0.118509,0.033386
+108,ridge_20__top_minus_universe_highliq,98,0.042236,0.042236,0.011899
+109,blend__top_minus_universe_highliq,98,0.376109,0.376115,0.105957
+110,momentum__top_minus_universe_highliq,98,0.409286,0.409283,0.115303
+120,lgbm_20__top_minus_universe,98,0.401695,0.401694,0.113165
+121,lgbm_20__long_only_top,98,0.997226,0.997228,0.280937
+122,lgbm_20__long_short,98,0.791045,0.791043,0.222852
+124,ridge_20__top_minus_universe,98,0.330360,0.330358,0.093068
+125,ridge_20__long_only_top,98,1.151052,1.151052,0.324272
+126,ridge_20__long_short,98,0.611107,0.611107,0.172160
+128,blend__top_minus_universe,98,-0.237610,-0.237622,-0.066939
+129,blend__long_only_top,98,0.680081,0.680084,0.191591
+130,blend__long_short,98,0.635959,0.635960,0.179161
+132,momentum__top_minus_universe,98,0.600188,0.600184,0.169084
+133,momentum__long_only_top,98,0.881810,0.881810,0.248422
+134,momentum__long_short,98,0.718876,0.718877,0.202520

@@ -1,0 +1,5 @@
+level,comparison,period,model_mean,momentum_mean,mean,ci_low,ci_high,n,share_positive
+daily_ic,lgbm_20 - momentum,2016-2023,0.071789,0.060561,0.011228,-0.009828,0.032673,1959,0.532925
+daily_ic,lgbm_20 - momentum,ex_2018_2019,0.052204,0.044926,0.007278,-0.019310,0.032633,1468,0.513624
+daily_ic,ridge_20 - momentum,2016-2023,0.073709,0.060561,0.013148,-0.008794,0.035218,1959,0.547218
+daily_ic,ridge_20 - momentum,ex_2018_2019,0.046953,0.044926,0.002028,-0.024185,0.028623,1468,0.505450

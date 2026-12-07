@@ -1,0 +1,29 @@
+metric,signal,period,mean,ci_low,ci_high,n,share_positive
+raw_ic_20d,lgbm_20,2016-2023,0.071789,0.045280,0.097693,1959,0.664625
+raw_ic_20d,lgbm_20,ex_2018_2019,0.052204,0.025739,0.079038,1468,0.633515
+raw_ic_20d,ridge_20,2016-2023,0.073709,0.042595,0.105364,1959,0.639612
+raw_ic_20d,ridge_20,ex_2018_2019,0.046953,0.016113,0.077681,1468,0.602180
+raw_ic_20d,momentum,2016-2023,0.060561,0.031781,0.088592,1959,0.648290
+raw_ic_20d,momentum,ex_2018_2019,0.044926,0.012622,0.074470,1468,0.627384
+raw_ic_20d,blend,2016-2023,0.047833,0.028556,0.067134,1959,0.675855
+raw_ic_20d,blend,ex_2018_2019,0.039993,0.018703,0.060957,1468,0.666894
+residual_ic_20d_base,lgbm_20,2016-2023,0.036527,0.024466,0.048739,1959,0.693211
+residual_ic_20d_base,lgbm_20,ex_2018_2019,0.031682,0.017660,0.045141,1468,0.657357
+residual_ic_20d_base,ridge_20,2016-2023,0.023184,0.007930,0.037722,1959,0.598775
+residual_ic_20d_base,ridge_20,ex_2018_2019,0.015548,-0.001913,0.032067,1468,0.562670
+net_base_top_minus_universe_ann (offset 0),lgbm_20,2016-2023,0.032961,-0.025424,0.090894,98,0.500000
+net_base_top_minus_universe_ann (offset 0),lgbm_20,ex_2018_2019,0.005616,-0.056288,0.069795,73,0.452055
+net_base_top_minus_universe_ann (mean of 20 offsets),lgbm_20,2016-2023,0.035754,-0.012020,0.084975,98,0.622449
+net_base_top_minus_universe_ann (mean of 20 offsets),lgbm_20,ex_2018_2019,0.008563,-0.040152,0.060422,74,0.581081
+net_base_top_minus_universe_ann (offset 0),ridge_20,2016-2023,0.034489,-0.035920,0.106119,98,0.551020
+net_base_top_minus_universe_ann (offset 0),ridge_20,ex_2018_2019,-0.009949,-0.085366,0.062925,73,0.506849
+net_base_top_minus_universe_ann (mean of 20 offsets),ridge_20,2016-2023,0.018763,-0.049546,0.084870,98,0.489796
+net_base_top_minus_universe_ann (mean of 20 offsets),ridge_20,ex_2018_2019,-0.030635,-0.098320,0.035885,74,0.418919
+net_base_top_minus_universe_ann (offset 0),momentum,2016-2023,0.060837,-0.014053,0.136990,98,0.551020
+net_base_top_minus_universe_ann (offset 0),momentum,ex_2018_2019,0.044963,-0.047375,0.138367,73,0.534247
+net_base_top_minus_universe_ann (mean of 20 offsets),momentum,2016-2023,0.064585,-0.005268,0.135912,98,0.602041
+net_base_top_minus_universe_ann (mean of 20 offsets),momentum,ex_2018_2019,0.051474,-0.037277,0.138510,74,0.567568
+net_base_top_minus_universe_ann (offset 0),blend,2016-2023,-0.013891,-0.061863,0.031002,98,0.500000
+net_base_top_minus_universe_ann (offset 0),blend,ex_2018_2019,-0.028249,-0.088663,0.031178,73,0.479452
+net_base_top_minus_universe_ann (mean of 20 offsets),blend,2016-2023,0.001590,-0.037948,0.041465,98,0.510204
+net_base_top_minus_universe_ann (mean of 20 offsets),blend,ex_2018_2019,-0.020359,-0.066327,0.026663,74,0.486486

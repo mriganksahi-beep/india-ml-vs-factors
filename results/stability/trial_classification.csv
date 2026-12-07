@@ -1,0 +1,169 @@
+row_index,investigation,name,horizon,class,reason,new_feature_diagnostic,in_conservative
+0,2_baselines,momentum,5,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+1,2_baselines,momentum,20,DEPENDENT,same signal/horizon later built into portfolios; counted via the 5_portfolios rows,False,True
+2,2_baselines,momentum,60,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+3,2_baselines,reversal,5,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+4,2_baselines,reversal,20,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+5,2_baselines,reversal,60,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+6,2_baselines,low_vol,5,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+7,2_baselines,low_vol,20,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+8,2_baselines,low_vol,60,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+9,2_baselines,illiquidity,5,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+10,2_baselines,illiquidity,20,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+11,2_baselines,illiquidity,60,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+12,2_baselines,blend,5,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+13,2_baselines,blend,20,DEPENDENT,same signal/horizon later built into portfolios; counted via the 5_portfolios rows,False,True
+14,2_baselines,blend,60,INDEPENDENT,pre-specified baseline signal x horizon,False,True
+15,2_baselines,diag_mom_12_1,5,DEPENDENT,"duplicate of pre-specified baseline 'momentum' (same feature, sign flip or identical)",False,True
+16,2_baselines,diag_mom_12_1,20,DEPENDENT,"duplicate of pre-specified baseline 'momentum' (same feature, sign flip or identical)",False,True
+17,2_baselines,diag_mom_12_1,60,DEPENDENT,"duplicate of pre-specified baseline 'momentum' (same feature, sign flip or identical)",False,True
+18,2_baselines,diag_rev_1m,5,DEPENDENT,"duplicate of pre-specified baseline 'reversal' (same feature, sign flip or identical)",False,True
+19,2_baselines,diag_rev_1m,20,DEPENDENT,"duplicate of pre-specified baseline 'reversal' (same feature, sign flip or identical)",False,True
+20,2_baselines,diag_rev_1m,60,DEPENDENT,"duplicate of pre-specified baseline 'reversal' (same feature, sign flip or identical)",False,True
+21,2_baselines,diag_rev_1w,5,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+22,2_baselines,diag_rev_1w,20,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+23,2_baselines,diag_rev_1w,60,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+24,2_baselines,diag_vol_60,5,DEPENDENT,"duplicate of pre-specified baseline 'low_vol' (same feature, sign flip or identical)",False,True
+25,2_baselines,diag_vol_60,20,DEPENDENT,"duplicate of pre-specified baseline 'low_vol' (same feature, sign flip or identical)",False,True
+26,2_baselines,diag_vol_60,60,DEPENDENT,"duplicate of pre-specified baseline 'low_vol' (same feature, sign flip or identical)",False,True
+27,2_baselines,diag_max_ret_21,5,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+28,2_baselines,diag_max_ret_21,20,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+29,2_baselines,diag_max_ret_21,60,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+30,2_baselines,diag_illiq_60,5,DEPENDENT,"duplicate of pre-specified baseline 'illiquidity' (same feature, sign flip or identical)",False,True
+31,2_baselines,diag_illiq_60,20,DEPENDENT,"duplicate of pre-specified baseline 'illiquidity' (same feature, sign flip or identical)",False,True
+32,2_baselines,diag_illiq_60,60,DEPENDENT,"duplicate of pre-specified baseline 'illiquidity' (same feature, sign flip or identical)",False,True
+33,2_baselines,diag_adv_60,5,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+34,2_baselines,diag_adv_60,20,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+35,2_baselines,diag_adv_60,60,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+36,2_baselines,diag_adv_trend,5,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+37,2_baselines,diag_adv_trend,20,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+38,2_baselines,diag_adv_trend,60,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+39,2_baselines,diag_high_52w,5,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+40,2_baselines,diag_high_52w,20,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+41,2_baselines,diag_high_52w,60,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+42,2_baselines,diag_ma_200,5,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+43,2_baselines,diag_ma_200,20,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+44,2_baselines,diag_ma_200,60,INDEPENDENT,distinct single-feature signal x horizon whose dev IC was seen; could have been picked,True,True
+45,1_3_models,lgbm_20,20,DEPENDENT,same scores later built into portfolios; counted via the 5_portfolios rows,False,True
+46,1_3_models,ridge_20,20,DEPENDENT,same scores later built into portfolios; counted via the 5_portfolios rows,False,True
+47,1_3_models,lgbm_5,5,INDEPENDENT,distinct model x horizon (walk-forward OOS),False,True
+48,1_3_models,ridge_5,5,INDEPENDENT,distinct model x horizon (walk-forward OOS),False,True
+49,1_3_models,lgbm_60,60,INDEPENDENT,distinct model x horizon (walk-forward OOS),False,True
+50,1_3_models,ridge_60,60,INDEPENDENT,distinct model x horizon (walk-forward OOS),False,True
+51,1_3_models,lgbm_20_placebo,20,DEPENDENT,placebo (shuffled labels/scores); never a candidate,False,False
+52,2_4_incremental,resid_base_score_lgbm_5_5,5,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+53,2_4_incremental,resid_base_score_ridge_5_5,5,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+54,2_4_incremental,resid_base_score_lgbm_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+55,2_4_incremental,resid_base_score_ridge_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+56,2_4_incremental,resid_base_score_lgbm_60_60,60,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+57,2_4_incremental,resid_base_score_ridge_60_60,60,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+58,2_4_incremental,resid_base_blend_5,5,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+59,2_4_incremental,resid_base_blend_20,20,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+60,2_4_incremental,resid_base_blend_60,60,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+61,2_4_incremental,resid_extended_score_lgbm_5_5,5,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+62,2_4_incremental,resid_extended_score_ridge_5_5,5,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+63,2_4_incremental,resid_extended_score_lgbm_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+64,2_4_incremental,resid_extended_score_ridge_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+65,2_4_incremental,resid_extended_score_lgbm_60_60,60,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+66,2_4_incremental,resid_extended_score_ridge_60_60,60,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+67,2_4_incremental,resid_extended_blend_5,5,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+68,2_4_incremental,resid_extended_blend_20,20,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+69,2_4_incremental,resid_extended_blend_60,60,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+70,2_4_incremental,diff_score_lgbm_5_minus_blend_5,5,DEPENDENT,IC difference score minus blend: comparison of already-logged scores,False,True
+71,2_4_incremental,diff_score_ridge_5_minus_blend_5,5,DEPENDENT,IC difference score minus blend: comparison of already-logged scores,False,True
+72,2_4_incremental,diff_score_lgbm_20_minus_blend_20,20,DEPENDENT,IC difference score minus blend: comparison of already-logged scores,False,True
+73,2_4_incremental,diff_score_ridge_20_minus_blend_20,20,DEPENDENT,IC difference score minus blend: comparison of already-logged scores,False,True
+74,2_4_incremental,diff_score_lgbm_60_minus_blend_60,60,DEPENDENT,IC difference score minus blend: comparison of already-logged scores,False,True
+75,2_4_incremental,diff_score_ridge_60_minus_blend_60,60,DEPENDENT,IC difference score minus blend: comparison of already-logged scores,False,True
+76,2_4_incremental,liq_low_score_lgbm_20_20,20,DEPENDENT,re-evaluation of an already-logged signal on a liquidity subset,False,True
+77,2_4_incremental,liq_mid_score_lgbm_20_20,20,DEPENDENT,re-evaluation of an already-logged signal on a liquidity subset,False,True
+78,2_4_incremental,liq_high_score_lgbm_20_20,20,DEPENDENT,re-evaluation of an already-logged signal on a liquidity subset,False,True
+79,2_4_incremental,liq_low_score_ridge_20_20,20,DEPENDENT,re-evaluation of an already-logged signal on a liquidity subset,False,True
+80,2_4_incremental,liq_mid_score_ridge_20_20,20,DEPENDENT,re-evaluation of an already-logged signal on a liquidity subset,False,True
+81,2_4_incremental,liq_high_score_ridge_20_20,20,DEPENDENT,re-evaluation of an already-logged signal on a liquidity subset,False,True
+82,2_4_incremental,liq_low_blend_20,20,DEPENDENT,re-evaluation of an already-logged signal on a liquidity subset,False,True
+83,2_4_incremental,liq_mid_blend_20,20,DEPENDENT,re-evaluation of an already-logged signal on a liquidity subset,False,True
+84,2_4_incremental,liq_high_blend_20,20,DEPENDENT,re-evaluation of an already-logged signal on a liquidity subset,False,True
+85,2_4_incremental,hz_blend_5,5,DEPENDENT,re-evaluation of a logged 2_baselines trial on test years only,False,True
+86,2_4_incremental,hz_blend_20,20,DEPENDENT,re-evaluation of a logged 2_baselines trial on test years only,False,True
+87,2_4_incremental,hz_blend_60,60,DEPENDENT,re-evaluation of a logged 2_baselines trial on test years only,False,True
+88,2_4_incremental,decay_score_lgbm_20_fwd5,5,DEPENDENT,20d score evaluated at another horizon (decay diagnostic),False,True
+89,2_4_incremental,decay_score_lgbm_20_fwd60,60,DEPENDENT,20d score evaluated at another horizon (decay diagnostic),False,True
+90,2_4_incremental,decay_score_ridge_20_fwd5,5,DEPENDENT,20d score evaluated at another horizon (decay diagnostic),False,True
+91,2_4_incremental,decay_score_ridge_20_fwd60,60,DEPENDENT,20d score evaluated at another horizon (decay diagnostic),False,True
+92,2_4_incremental,resid_base_cubic_score_lgbm_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+93,2_4_incremental,resid_base_cubic_score_ridge_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+94,2_4_incremental,resid_base_cubic_blend_20,20,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+95,2_4_incremental,resid_extended_cubic_score_lgbm_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+96,2_4_incremental,resid_extended_cubic_score_ridge_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+97,2_4_incremental,resid_extended_cubic_blend_20,20,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+98,2_4_incremental,resid_all10_linear_score_lgbm_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+99,2_4_incremental,resid_all10_linear_score_ridge_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+100,2_4_incremental,resid_all10_linear_blend_20,20,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+101,2_4_incremental,resid_all10_cubic_score_lgbm_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+102,2_4_incremental,resid_all10_cubic_score_ridge_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+103,2_4_incremental,resid_all10_cubic_blend_20,20,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+104,2_4_incremental,resid_base_rawscore_score_lgbm_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+105,2_4_incremental,resid_base_rawscore_score_ridge_20_20,20,DEPENDENT,residual IC: re-evaluation of already-logged scores against controls,False,True
+106,2_4_incremental,resid_base_rawscore_blend_20,20,DEPENDENT,positive control (blend residual) / diagnostic,False,True
+107,5_portfolios,lgbm_20__top_minus_universe_highliq,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+108,5_portfolios,ridge_20__top_minus_universe_highliq,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+109,5_portfolios,blend__top_minus_universe_highliq,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+110,5_portfolios,momentum__top_minus_universe_highliq,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+111,5_portfolios,lgbm_20__top_minus_universe_terminal_-0.3,20,DEPENDENT,stress re-run of the headline config (terminal-value rule),False,True
+112,5_portfolios,ridge_20__top_minus_universe_terminal_-0.3,20,DEPENDENT,stress re-run of the headline config (terminal-value rule),False,True
+113,5_portfolios,blend__top_minus_universe_terminal_-0.3,20,DEPENDENT,stress re-run of the headline config (terminal-value rule),False,True
+114,5_portfolios,momentum__top_minus_universe_terminal_-0.3,20,DEPENDENT,stress re-run of the headline config (terminal-value rule),False,True
+115,5_portfolios,lgbm_20__top_minus_universe_terminal_-1.0,20,DEPENDENT,stress re-run of the headline config (terminal-value rule),False,True
+116,5_portfolios,ridge_20__top_minus_universe_terminal_-1.0,20,DEPENDENT,stress re-run of the headline config (terminal-value rule),False,True
+117,5_portfolios,blend__top_minus_universe_terminal_-1.0,20,DEPENDENT,stress re-run of the headline config (terminal-value rule),False,True
+118,5_portfolios,momentum__top_minus_universe_terminal_-1.0,20,DEPENDENT,stress re-run of the headline config (terminal-value rule),False,True
+119,5_portfolios,lgbm_20__top_minus_universe_tiebreak_seeds,20,DEPENDENT,tie-break robustness re-run of the headline config,False,True
+120,5_portfolios,lgbm_20__top_minus_universe,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+121,5_portfolios,lgbm_20__long_only_top,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+122,5_portfolios,lgbm_20__long_short,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+123,5_portfolios,lgbm_20__top_minus_universe_offsets,20,DEPENDENT,start-offset robustness re-run of the headline config,False,True
+124,5_portfolios,ridge_20__top_minus_universe,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+125,5_portfolios,ridge_20__long_only_top,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+126,5_portfolios,ridge_20__long_short,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+127,5_portfolios,ridge_20__top_minus_universe_offsets,20,DEPENDENT,start-offset robustness re-run of the headline config,False,True
+128,5_portfolios,blend__top_minus_universe,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+129,5_portfolios,blend__long_only_top,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+130,5_portfolios,blend__long_short,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+131,5_portfolios,blend__top_minus_universe_offsets,20,DEPENDENT,start-offset robustness re-run of the headline config,False,True
+132,5_portfolios,momentum__top_minus_universe,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+133,5_portfolios,momentum__long_only_top,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+134,5_portfolios,momentum__long_short,20,INDEPENDENT,distinct signal x portfolio construction (4 signals x 4 types),False,True
+135,5_portfolios,momentum__top_minus_universe_offsets,20,DEPENDENT,start-offset robustness re-run of the headline config,False,True
+136,5_portfolios,lgbm_20__placebo_shuffled_long_short,20,DEPENDENT,placebo (shuffled labels/scores); never a candidate,False,False
+137,6_stability,lgbm_20__ic_by_year,20,DEPENDENT,investigation 6 re-evaluation of existing scores/returns,False,False
+138,6_stability,ridge_20__ic_by_year,20,DEPENDENT,investigation 6 re-evaluation of existing scores/returns,False,False
+139,6_stability,momentum__ic_by_year,20,DEPENDENT,investigation 6 re-evaluation of existing scores/returns,False,False
+140,6_stability,blend__ic_by_year,20,DEPENDENT,investigation 6 re-evaluation of existing scores/returns,False,False
+141,6_stability,lgbm_20__top_minus_universe__dsr,20,DEPENDENT,investigation 6 re-evaluation of existing scores/returns,False,False
+142,6_stability,ridge_20__top_minus_universe__dsr,20,DEPENDENT,investigation 6 re-evaluation of existing scores/returns,False,False
+143,6_stability,momentum__top_minus_universe__dsr,20,DEPENDENT,investigation 6 re-evaluation of existing scores/returns,False,False
+144,6_stability,lgbm_20__long_only_top__dsr,20,DEPENDENT,investigation 6 re-evaluation of existing scores/returns,False,False
+145,6_stability,lgbm_20__long_short__dsr,20,DEPENDENT,investigation 6 re-evaluation of existing scores/returns,False,False
+146,7_robustness,ic_diff_lgbm_20_minus_momentum_2016-2023,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+147,7_robustness,ic_diff_lgbm_20_minus_momentum_ex_2018_2019,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+148,7_robustness,ic_diff_ridge_20_minus_momentum_2016-2023,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+149,7_robustness,ic_diff_ridge_20_minus_momentum_ex_2018_2019,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+150,7_robustness,port_diff_lgbm_20_minus_momentum_off0,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+151,7_robustness,port_diff_lgbm_20_minus_momentum_offavg,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+152,7_robustness,port_diff_ridge_20_minus_momentum_off0,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+153,7_robustness,port_diff_ridge_20_minus_momentum_offavg,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+154,7_robustness,ic_lgbm_20_ex2018_2019,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+155,7_robustness,ic_ridge_20_ex2018_2019,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+156,7_robustness,ic_momentum_ex2018_2019,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+157,7_robustness,ic_blend_ex2018_2019,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+158,7_robustness,resid_base_score_lgbm_20_ex2018_2019,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+159,7_robustness,resid_base_score_ridge_20_ex2018_2019,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+160,7_robustness,port_lgbm_20_ex2018_2019_off0,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+161,7_robustness,port_ridge_20_ex2018_2019_off0,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+162,7_robustness,port_momentum_ex2018_2019_off0,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+163,7_robustness,port_blend_ex2018_2019_off0,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+164,7_robustness,lgbm_20_val252,20,INDEPENDENT,new model configuration (validation block / stopping rule),False,True
+165,7_robustness,lgbm_20_val252_minus_lgbm_20,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True
+166,7_robustness,lgbm_20_fixed22,20,INDEPENDENT,new model configuration (validation block / stopping rule),False,True
+167,7_robustness,lgbm_20_fixed22_minus_lgbm_20,20,DEPENDENT,difference or subset re-evaluation of already-logged scores/returns,False,True

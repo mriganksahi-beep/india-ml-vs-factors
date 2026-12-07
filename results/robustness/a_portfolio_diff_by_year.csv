@@ -1,0 +1,17 @@
+comparison,year,sum_of_period_diffs,periods
+lgbm_20 - momentum (offset 0),2016,0.161869,13
+lgbm_20 - momentum (offset 0),2017,-0.274619,12
+lgbm_20 - momentum (offset 0),2018,0.047964,13
+lgbm_20 - momentum (offset 0),2019,-0.036817,12
+lgbm_20 - momentum (offset 0),2020,-0.009421,12
+lgbm_20 - momentum (offset 0),2021,-0.106210,13
+lgbm_20 - momentum (offset 0),2022,0.121487,12
+lgbm_20 - momentum (offset 0),2023,-0.121069,11
+ridge_20 - momentum (offset 0),2016,0.121041,13
+ridge_20 - momentum (offset 0),2017,-0.247707,12
+ridge_20 - momentum (offset 0),2018,0.168496,13
+ridge_20 - momentum (offset 0),2019,-0.055280,12
+ridge_20 - momentum (offset 0),2020,-0.052778,12
+ridge_20 - momentum (offset 0),2021,-0.106424,13
+ridge_20 - momentum (offset 0),2022,0.130256,12
+ridge_20 - momentum (offset 0),2023,-0.162531,11

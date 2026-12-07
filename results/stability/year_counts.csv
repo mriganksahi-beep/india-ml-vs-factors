@@ -1,0 +1,5 @@
+signal,years_ic_positive,years_ic_ci_above_0,years_net_excess_positive,years,net_excess_total_sum,best_year,best_year_net_excess,net_excess_total_without_best_year,net_excess_2018_2019,ic_year_driver
+lgbm_20,8,5,5,8,0.256360,2019,0.121150,0.135210,0.223822,2019
+ridge_20,8,3,5,8,0.268249,2018,0.223204,0.045045,0.325891,2018
+momentum,7,5,5,8,0.473176,2017,0.228857,0.244319,0.212675,2019
+blend,8,4,2,8,-0.108044,2019,0.064047,-0.172091,0.055619,2019
