@@ -32,26 +32,48 @@ from imvf.config import load_config, repo_path
 from imvf.data.fetch import PoliteClient
 from imvf.data.releases import announcement_date_from_url, parse_release_text
 
-LIVE = "https://www.niftyindices.com/Press_Release/{name}"
-ARCHIVED = "https://web.archive.org/web/2024id_/https://www.niftyindices.com/Press_Release/{name}"
-KNOWN = "ind_prs02032012.pdf"          # a release known to exist, to test which route works
+# www.niftyindices.com answers old releases with an HTML "Error 404" page and HTTP 200;
+# the same files are still served at niftyindices.com without "www".
+ROUTES = [
+    ("niftyindices.com", "https://niftyindices.com/Press_Release/{name}"),
+    ("www.niftyindices.com", "https://www.niftyindices.com/Press_Release/{name}"),
+    ("archive", "https://web.archive.org/web/2016id_/https://niftyindices.com/Press_Release/{name}"),
+]
+LIVE = ROUTES[0][1]
+KNOWN = ["ind_prs18092015.pdf", "ind_prs22042003.pdf"]   # releases known to exist (found by web search)
 MAX_SUFFIX = 6                         # ind_prsDDMMYYYY_1 .. _6
 
 
 def is_pdf(content: bytes | None) -> bool:
-    return bool(content) and content[:5] == b"%PDF-"
+    """A real PDF, not an HTML error page served with HTTP 200."""
+    return bool(content) and b"%PDF-" in content[:1024]
 
 
 def choose_route(client: PoliteClient) -> str:
-    for label, pattern in (("live", LIVE), ("archive", ARCHIVED)):
-        res = client.get(pattern.format(name=KNOWN))
-        print(f"route test {label}: {res.status} {res.detail or ''}", flush=True)
-        if res.status == "ok" and is_pdf(res.content):
+    for label, pattern in ROUTES:
+        results = [client.get(pattern.format(name=k)) for k in KNOWN]
+        good = sum(r.status == "ok" and is_pdf(r.content) for r in results)
+        heads = [(r.content or b"")[:30] for r in results]
+        print(f"route test {label}: {good}/{len(KNOWN)} known releases returned a PDF; first bytes {heads}",
+              flush=True)
+        if good == len(KNOWN):
             return pattern
-    raise SystemExit("neither niftyindices.com nor the archived copy answered for a known release")
+    raise SystemExit("no route returned the known releases as PDFs")
+
+
+def drop_fake_pdfs(pdf_dir) -> int:
+    """Delete files saved earlier that are HTML error pages, so they are fetched again."""
+    n = 0
+    for path in pdf_dir.glob("*.pdf"):
+        if not is_pdf(path.read_bytes()[:1024]):
+            path.unlink()
+            n += 1
+    return n
 
 
 def probe(start: str, end: str, pdf_dir, log_path) -> None:
+    fake = drop_fake_pdfs(pdf_dir)
+    print(f"removed {fake} saved files that were HTML error pages, not PDFs", flush=True)
     tried = set()
     if log_path.exists():
         tried = set(pd.read_csv(log_path)["name"])
