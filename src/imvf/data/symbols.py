@@ -93,31 +93,56 @@ class SymbolResolver:
         return pd.Series([mapping.get(k, k[0]) for k in keys], index=df.index, name="stock_id")
 
 
-def isin_symbol_changes(panel: pd.DataFrame, report_gap_days: int = 30) -> pd.DataFrame:
-    """Symbol changes visible in the prices: one ISIN traded under two symbols, one after the other.
+def isin_symbol_changes(panel: pd.DataFrame, report_gap_days: int = 30,
+                        issuer_gap_days: int = 60) -> pd.DataFrame:
+    """Symbol changes visible in the prices.
 
     NSE's symbol-change file misses some renames (e.g. PHILIPCARB -> PCBL in 2022).
-    A rename keeps the security's ISIN, so when the symbols carrying one ISIN
-    trade in consecutive, non-overlapping periods, each switch is a rename dated
-    at the new symbol's first trade. Switches after a long pause in trading are
-    printed for review (suspensions and relistings, still the same security).
+
+    1. Same ISIN under two symbols, one after the other: a rename, dated at the new
+       symbol's first trade. Switches after a long pause are printed (suspensions,
+       relistings; still the same security).
+    2. A face-value change issues a new ISIN; if the symbol changes at the same time
+       (CASTROL -> CASTROLIND, 2014) only the issuer part of the ISIN survives
+       (first 9 characters, e.g. INE172A01 = issuer INE172A, equity "01"). Two
+       symbols of one issuer's equity trading one after the other within
+       ``issuer_gap_days`` are treated as one stock.
+
     Rows without an ISIN (early bhavcopy files) cannot be used.
     """
     spans = (panel.dropna(subset=["isin"]).groupby(["isin", "symbol"])["date"]
-             .agg(first="min", last="max").reset_index().sort_values(["isin", "first"]))
+             .agg(first="min", last="max").reset_index())
     rows = []
-    for isin, g in spans.groupby("isin", sort=False):
-        r = g.to_dict("records")
-        for a, b in zip(r, r[1:]):
-            if a["symbol"] != b["symbol"] and a["last"] < b["first"]:
-                rows.append({"old": a["symbol"], "new": b["symbol"], "change_date": b["first"],
-                             "isin": isin, "gap_days": (b["first"] - a["last"]).days})
-    out = pd.DataFrame(rows, columns=["old", "new", "change_date", "isin", "gap_days"])
-    long_gap = out[out["gap_days"] > report_gap_days]
+
+    def consecutive(groups, max_gap, how):
+        for key, g in groups:
+            r = g.sort_values("first").to_dict("records")
+            for a, b in zip(r, r[1:]):
+                gap = (b["first"] - a["last"]).days
+                if a["symbol"] != b["symbol"] and a["last"] < b["first"] and (max_gap is None or gap <= max_gap):
+                    rows.append({"old": a["symbol"], "new": b["symbol"], "change_date": b["first"],
+                                 "isin": key, "gap_days": gap, "how": how})
+
+    consecutive(spans.groupby("isin", sort=False), None, "same ISIN")
+    by_symbol = spans.groupby("symbol").agg(first=("first", "min"), last=("last", "max"),
+                                            isin=("isin", "last")).reset_index()
+    # Company equity only (INE...01...): ETF and fund units (INF...) are left to rule 1.
+    by_symbol = by_symbol[by_symbol["isin"].str.startswith("INE") & (by_symbol["isin"].str[7:9] == "01")]
+    by_symbol["issuer"] = by_symbol["isin"].str[:9]
+    seen = {(r["old"], r["new"]) for r in rows}
+    before = len(rows)
+    consecutive(by_symbol.groupby("issuer", sort=False), issuer_gap_days, "same issuer, new ISIN")
+    renamed = {o for o, _ in seen}          # a symbol already renamed by rule 1 keeps that rename
+    rows = rows[:before] + [r for r in rows[before:] if (r["old"], r["new"]) not in seen and r["old"] not in renamed]
+    out = pd.DataFrame(rows, columns=["old", "new", "change_date", "isin", "gap_days", "how"])
+    long_gap = out[(out["how"] == "same ISIN") & (out["gap_days"] > report_gap_days)]
     if len(long_gap):
         print(f"ISIN renames after more than {report_gap_days} days without trading "
               f"(kept as the same security): {long_gap[['old', 'new', 'change_date', 'gap_days']].to_dict('records')}")
-    return out.sort_values("change_date").reset_index(drop=True)
+    issuer = out[out["how"] != "same ISIN"]
+    if len(issuer):
+        print(f"renames with a new ISIN of the same issuer: {issuer[['old', 'new', 'change_date']].to_dict('records')}")
+    return out.drop_duplicates(["old", "new"]).sort_values("change_date").reset_index(drop=True)
 
 
 def combine_symbol_changes(nse: pd.DataFrame, from_isin: pd.DataFrame) -> pd.DataFrame:

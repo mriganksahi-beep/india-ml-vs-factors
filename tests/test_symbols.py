@@ -75,3 +75,14 @@ def test_isin_renames_found_and_combined():
     assert r.resolve("PHILIPCARB", "2021-06-01") == "PCBL" and r.resolve("X", "2019-01-01") == "Y"
     # already in NSE's file: not added twice
     assert len(combine_symbol_changes(both, found)) == 2
+
+
+def test_rename_with_new_isin_of_same_issuer():
+    from imvf.data.symbols import isin_symbol_changes
+    d = pd.to_datetime
+    panel = pd.DataFrame({
+        "date": d(["2014-02-25", "2014-02-26", "2014-03-14", "2014-03-17", "2014-03-14"]),
+        "symbol": ["CASTROL", "CASTROL", "CASTROLIND", "CASTROLIND", "OTHER"],
+        "isin": ["INE172A01019", "INE172A01019", "INE172A01027", "INE172A01027", "INE999Z01011"]})
+    found = isin_symbol_changes(panel)
+    assert found[["old", "new", "how"]].values.tolist() == [["CASTROL", "CASTROLIND", "same issuer, new ISIN"]]

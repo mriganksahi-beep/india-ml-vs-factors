@@ -68,6 +68,7 @@ effective_date,symbol,action,announcement_date,source_url,note
 2011-10-10,KOUTONS,exclude,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,Koutons Retail India Ltd.
 2011-10-10,KSK,include,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,KSK Energy Ventures Ltd.
 2011-10-10,NETWORK18,include,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,Network18 Media & Investments Ltd.
+2011-10-10,NEUEON,include,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,Sujana Towers Ltd.
 2011-10-10,NRBBEARING,exclude,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,NRB Bearings Ltd.
 2011-10-10,PAGEIND,include,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,Page Industries Ltd.
 2011-10-10,PERSISTENT,include,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,Persistent Systems Ltd.
@@ -79,11 +80,10 @@ effective_date,symbol,action,announcement_date,source_url,note
 2011-10-10,SBBJ,include,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,State Bank of Bikaner & Jaipur Ltd.
 2011-10-10,SBT,include,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,State Bank of Travancore
 2011-10-10,SEAMECLTD,exclude,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,SEAMEC Ltd.
-2011-10-10,SUJANATOW,include,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,Sujana Towers Ltd.
 2011-10-10,TFCILTD,exclude,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,Tourism Finance Corporation of India Ltd.
 2011-10-10,TNPETRO,exclude,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,Tamilnadu Petroproducts Ltd.
 2011-10-10,TRIDENT,exclude,2011-08-25,https://niftyindices.com/Press_Release/ind_prs25082011.pdf,Trident Ltd.
-2011-11-22,FUTUREVENT,include,2011-11-17,https://niftyindices.com/Press_Release/ind_prs17112011.pdf,Future Ventures India Limited
+2011-11-22,FCONSUMER,include,2011-11-17,https://niftyindices.com/Press_Release/ind_prs17112011.pdf,Future Ventures India Limited
 2011-12-07,EMBDL,exclude,2011-12-01,https://niftyindices.com/Press_Release/ind_prs01122011.pdf,Indiabulls Real Estate Limited
 2011-12-07,JAIBALAJI,include,2011-12-01,https://niftyindices.com/Press_Release/ind_prs01122011.pdf,Jai Balaji Industries Limited
 2011-12-14,GVT&D,exclude,2011-12-12,https://niftyindices.com/Press_Release/ind_prs12122011.pdf,Areva T&D India Limited
@@ -128,7 +128,7 @@ effective_date,symbol,action,announcement_date,source_url,note
 2012-05-21,PATNI,exclude,2012-05-16,https://niftyindices.com/Press_Release/ind_prs16052012.pdf,Patni Computer Systems Ltd..
 2012-06-18,CHEMPLAST,exclude,2012-06-08,https://niftyindices.com/Press_Release/ind_prs08062012.pdf,Chemplast Sanmar Limited
 2012-06-18,MANINFRA,include,2012-06-08,https://niftyindices.com/Press_Release/ind_prs08062012.pdf,Man Infraconstruction Limited
-2012-09-28,3IINFOTECH,exclude,2012-08-16,https://niftyindices.com/Press_Release/ind_prs16082012.pdf,3i Infotech Ltd.
+2012-09-28,3IINFOLTD,exclude,2012-08-16,https://niftyindices.com/Press_Release/ind_prs16082012.pdf,3i Infotech Ltd.
 2012-09-28,ACLGATI,include,2012-08-16,https://niftyindices.com/Press_Release/ind_prs16082012.pdf,Gati Ltd.
 2012-09-28,ARSSINFRA,exclude,2012-08-16,https://niftyindices.com/Press_Release/ind_prs16082012.pdf,ARSS Infrastructure Projects Ltd.
 2012-09-28,AUTOIND,include,2012-08-16,https://niftyindices.com/Press_Release/ind_prs16082012.pdf,Autoline Industries Ltd.
@@ -197,19 +197,19 @@ effective_date,symbol,action,announcement_date,source_url,note
 2013-04-17,FEL,exclude,2013-04-11,https://niftyindices.com/Press_Release/ind_prs11042013.pdf,Future Retail Ltd.
 2013-04-17,GEODESIC,include,2013-04-11,https://niftyindices.com/Press_Release/ind_prs11042013.pdf,Geodesic Ltd.
 2013-06-11,DBCORP,include,2013-06-06,https://niftyindices.com/Press_Release/ind_prs06062013.pdf,D.B.Corp Limited
-2013-06-11,FUTUREVENT,exclude,2013-06-06,https://niftyindices.com/Press_Release/ind_prs06062013.pdf,Future Ventures India Limited
+2013-06-11,FCONSUMER,exclude,2013-06-06,https://niftyindices.com/Press_Release/ind_prs06062013.pdf,Future Ventures India Limited
 2013-06-11,INDUSTOWER,include,2013-06-06,https://niftyindices.com/Press_Release/ind_prs06062013.pdf,Bharti Infratel Limited
 2013-06-11,JSWISPAT,exclude,2013-06-06,https://niftyindices.com/Press_Release/ind_prs06062013.pdf,JSW ISPAT Steel Limited
-2013-06-21,3IINFOTECH,include,2013-06-14,https://niftyindices.com/Press_Release/ind_prs14062013.pdf,3i Infotech Limited
+2013-06-21,3IINFOLTD,include,2013-06-14,https://niftyindices.com/Press_Release/ind_prs14062013.pdf,3i Infotech Limited
 2013-06-21,KSOILS,exclude,2013-06-14,https://niftyindices.com/Press_Release/ind_prs14062013.pdf,K S Oils Limited
 2013-07-17,20MICRONS,include,2013-07-11,https://niftyindices.com/Press_Release/ind_prs11072013.pdf,20 Microns Limited
 2013-07-17,CENTURYPLY,exclude,2013-07-11,https://niftyindices.com/Press_Release/ind_prs11072013.pdf,Century Plyboards (India) Limited
 2013-07-17,INFINITE,include,2013-07-11,https://niftyindices.com/Press_Release/ind_prs11072013.pdf,Infinite Computer Solutions (India) Limited
 2013-07-17,JINDALPOLY,exclude,2013-07-11,https://niftyindices.com/Press_Release/ind_prs11072013.pdf,Jindal Poly Films Limited
-2013-08-07,SUJANATOW,exclude,2013-08-02,https://niftyindices.com/Press_Release/ind_prs02082013.pdf,Sujana Tower Limited
+2013-08-07,NEUEON,exclude,2013-08-02,https://niftyindices.com/Press_Release/ind_prs02082013.pdf,Sujana Tower Limited
 2013-08-07,WIPRO,include,2013-08-02,https://niftyindices.com/Press_Release/ind_prs02082013.pdf,Wipro Limited
 2013-09-27,20MICRONS,exclude,2013-08-27,https://niftyindices.com/Press_Release/ind_prs27082013.pdf,20 Microns Ltd
-2013-09-27,3IINFOTECH,exclude,2013-08-27,https://niftyindices.com/Press_Release/ind_prs27082013.pdf,3i Infotech Ltd.
+2013-09-27,3IINFOLTD,exclude,2013-08-27,https://niftyindices.com/Press_Release/ind_prs27082013.pdf,3i Infotech Ltd.
 2013-09-27,ARSHIYA,exclude,2013-08-27,https://niftyindices.com/Press_Release/ind_prs27082013.pdf,Arshiya International Ltd.
 2013-09-27,AUTOIND,exclude,2013-08-27,https://niftyindices.com/Press_Release/ind_prs27082013.pdf,Autoline Industries Ltd.
 2013-09-27,BANARISUG,exclude,2013-08-27,https://niftyindices.com/Press_Release/ind_prs27082013.pdf,Bannari Amman Sugars Ltd.
@@ -240,7 +240,7 @@ effective_date,symbol,action,announcement_date,source_url,note
 2013-11-18,FKONCO,exclude,2013-11-13,https://niftyindices.com/Press_Release/ind_prs13112013.pdf,Fresenius Kabi Oncology Limited
 2013-11-18,RAJTV,include,2013-11-13,https://niftyindices.com/Press_Release/ind_prs13112013.pdf,Raj Television Network Limited
 2013-11-18,WELCORP,exclude,2013-11-13,https://niftyindices.com/Press_Release/ind_prs13112013.pdf,Welspun Corp Limited
-2014-02-28,CASTROL,exclude,2014-02-21,https://niftyindices.com/Press_Release/ind_prs21022014.pdf,Castrol (India) Ltd.
+2014-02-28,CASTROLIND,exclude,2014-02-21,https://niftyindices.com/Press_Release/ind_prs21022014.pdf,Castrol (India) Ltd.
 2014-02-28,JYOTHYLAB,include,2014-02-21,https://niftyindices.com/Press_Release/ind_prs21022014.pdf,Jyothy Laboratories Ltd.
 2014-03-28,BAJAJCON,include,2014-02-27,https://niftyindices.com/Press_Release/ind_prs27022014.pdf,Bajaj Corp Ltd.
 2014-03-28,BRFL,exclude,2014-02-27,https://niftyindices.com/Press_Release/ind_prs27022014.pdf,Bombay Rayon Fashions Ltd.
@@ -366,12 +366,12 @@ effective_date,symbol,action,announcement_date,source_url,note
 2015-09-28,IL&FSENGG,include,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,IL&FS Engineering and Construction Co. Ltd.
 2015-09-28,IMAGICAA,include,2015-08-24,https://niftyindices.com/Press_Release/ind_prs24082015.pdf,Adlabs Entertainment Ltd.
 2015-09-28,INOXWIND,include,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,Inox Wind Ltd.
+2015-09-28,JSWISPL,exclude,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,Monnet Ispat and Energy Ltd.
 2015-09-28,KESORAMIND,exclude,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,Kesoram Industries Ltd.
 2015-09-28,KRBL,include,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,KRBL Ltd.
 2015-09-28,MANGCHEFER,exclude,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,Mangalore Chemicals & Fertilizers Ltd.
 2015-09-28,METALFORGE,include,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,Metalyst Forgings Ltd.
 2015-09-28,MFSL,exclude,2015-08-24,https://niftyindices.com/Press_Release/ind_prs24082015.pdf,Max India Ltd.
-2015-09-28,MONNETISPA,exclude,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,Monnet Ispat and Energy Ltd.
 2015-09-28,ORCHIDPHAR,exclude,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,Orchid Chemicals & Pharmaceuticals Ltd.
 2015-09-28,ORIENTCEM,include,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,Orient Cement Ltd.
 2015-09-28,RAMCOIND,exclude,2015-08-12,https://niftyindices.com/Press_Release/ind_prs12082015.pdf,Ramco Industries Ltd.
@@ -513,11 +513,11 @@ effective_date,symbol,action,announcement_date,source_url,note
 2016-04-01,SNOWMAN,include,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Snowman Logistics Ltd.
 2016-04-01,SOLARINDS,include,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Solar Industries India Ltd.
 2016-04-01,SOMANYCERA,include,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Somany Ceramics Ltd.
+2016-04-01,SPLPETRO,exclude,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Supreme Petrochem Ltd.
 2016-04-01,SRIPIPES,exclude,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Srikalahasthi Pipes Ltd.
 2016-04-01,STCINDIA,include,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,State Trading Corporation of India Ltd.
 2016-04-01,STYRENIX,include,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Styrolution ABS (India) Ltd.
 2016-04-01,SUNDROP,exclude,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Agro Tech Foods Ltd.
-2016-04-01,SUPPETRO,exclude,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Supreme Petrochem Ltd.
 2016-04-01,SUPREMEINF,exclude,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Supreme Infrastructure India Ltd.
 2016-04-01,SWARAJENG,exclude,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Swaraj Engines Ltd.
 2016-04-01,SYNGENE,include,2016-02-22,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,Syngene International Ltd.
@@ -613,7 +613,7 @@ effective_date,symbol,action,announcement_date,source_url,note
 2017-03-16,MYSOREBANK,exclude,2017-03-07,https://niftyindices.com/Press_Release/ind_prs07032017.pdf,State Bank of Mysore
 2017-03-16,SBBJ,exclude,2017-03-07,https://niftyindices.com/Press_Release/ind_prs07032017.pdf,State Bank of Bikaner & Jaipur Ltd.
 2017-03-16,SBT,exclude,2017-03-07,https://niftyindices.com/Press_Release/ind_prs07032017.pdf,State Bank of Travancore
-2017-03-31,ALOKTEXT,exclude,2017-02-16,https://niftyindices.com/Press_Release/ind_prs16022017.pdf,Alok Industries Ltd.
+2017-03-31,ALOKINDS,exclude,2017-02-16,https://niftyindices.com/Press_Release/ind_prs16022017.pdf,Alok Industries Ltd.
 2017-03-31,ANDHRAPAP,exclude,2017-02-16,https://niftyindices.com/Press_Release/ind_prs16022017.pdf,International Paper APPM Ltd.
 2017-03-31,BRFL,exclude,2017-02-16,https://niftyindices.com/Press_Release/ind_prs16022017.pdf,Bombay Rayon Fashions Ltd.
 2017-03-31,BRIGADE,exclude,2017-02-16,https://niftyindices.com/Press_Release/ind_prs16022017.pdf,Brigade Enterprises Ltd.
@@ -658,10 +658,10 @@ effective_date,symbol,action,announcement_date,source_url,note
 2017-03-31,UNOMINDA,include,2017-02-16,https://niftyindices.com/Press_Release/ind_prs16022017.pdf,Minda Industries Ltd.
 2017-03-31,VIYASH,exclude,2017-02-16,https://niftyindices.com/Press_Release/ind_prs16022017.pdf,Sequent Scientific Ltd.
 2017-05-26,ABIRLANUVO,exclude,2017-04-27,https://niftyindices.com/Press_Release/ind_prs27042017.pdf,Aditya Birla Nuvo Ltd.
+2017-05-26,CHOLAHLDNG,exclude,2017-04-27,https://niftyindices.com/Press_Release/ind_prs27042017.pdf,Tube Investments of India Ltd.
 2017-05-26,GRASIM,exclude,2017-04-27,https://niftyindices.com/Press_Release/ind_prs27042017.pdf,Grasim Industries Ltd.
 2017-05-26,LAURUSLABS,include,2017-04-27,https://niftyindices.com/Press_Release/ind_prs27042017.pdf,Laurus Labs Ltd.
 2017-05-26,PNBHOUSING,include,2017-04-27,https://niftyindices.com/Press_Release/ind_prs27042017.pdf,PNB Housing Finance Ltd.
-2017-05-26,TUBEINVEST,exclude,2017-04-27,https://niftyindices.com/Press_Release/ind_prs27042017.pdf,Tube Investments of India Ltd.
 2017-05-26,VBL,include,2017-04-27,https://niftyindices.com/Press_Release/ind_prs27042017.pdf,Varun Beverages Ltd.
 2017-06-23,IIFL,exclude,2017-06-15,https://niftyindices.com/Press_Release/ind_prs15062017.pdf,IIFL Holdings Ltd.
 2017-06-23,SFL,include,2017-06-15,https://niftyindices.com/Press_Release/ind_prs15062017.pdf,Sheela Foam Ltd.
@@ -704,8 +704,8 @@ effective_date,symbol,action,announcement_date,source_url,note
 2017-09-29,RUCHISOYA,exclude,2017-08-28,https://niftyindices.com/Press_Release/ind_prs28082017.pdf,Ruchi Soya Industries Ltd.
 2017-09-29,RUPA,include,2017-08-28,https://niftyindices.com/Press_Release/ind_prs28082017.pdf,Rupa & Company Ltd.
 2017-09-29,SHOPERSTOP,include,2017-08-28,https://niftyindices.com/Press_Release/ind_prs28082017.pdf,Shoppers Stop Ltd.
+2017-09-29,SPLPETRO,include,2017-08-28,https://niftyindices.com/Press_Release/ind_prs28082017.pdf,Supreme Petrochem Ltd.
 2017-09-29,STCINDIA,exclude,2017-08-28,https://niftyindices.com/Press_Release/ind_prs28082017.pdf,State Trading Corporation of India Ltd.
-2017-09-29,SUPPETRO,include,2017-08-28,https://niftyindices.com/Press_Release/ind_prs28082017.pdf,Supreme Petrochem Ltd.
 2017-09-29,SUPRAJIT,include,2017-08-28,https://niftyindices.com/Press_Release/ind_prs28082017.pdf,Suprajit Engineering Ltd.
 2017-09-29,TIMETECHNO,include,2017-08-28,https://niftyindices.com/Press_Release/ind_prs28082017.pdf,Time Technoplast Ltd.
 2017-09-29,TRITURBINE,exclude,2017-08-28,https://niftyindices.com/Press_Release/ind_prs28082017.pdf,Triveni Turbine Ltd.
@@ -775,8 +775,8 @@ effective_date,symbol,action,announcement_date,source_url,note
 2018-04-02,SIS,include,2018-02-21,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,Security and Intelligence Services (India) Ltd.
 2018-04-02,SNOWMAN,exclude,2018-02-21,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,Snowman Logistics Ltd.
 2018-04-02,SOMANYCERA,exclude,2018-02-21,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,Somany Ceramics Ltd.
+2018-04-02,SPLPETRO,exclude,2018-02-21,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,Supreme Petrochem Ltd.
 2018-04-02,SPTL,include,2018-02-21,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,Sintex Plastics Technology Ltd.
-2018-04-02,SUPPETRO,exclude,2018-02-21,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,Supreme Petrochem Ltd.
 2018-04-02,SUPRAJIT,exclude,2018-02-21,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,Suprajit Engineering Ltd.
 2018-04-02,UNITEDBNK,exclude,2018-02-21,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,United Bank of India
 2018-04-02,VESUVIUS,exclude,2018-02-21,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,Vesuvius India Ltd.
@@ -1077,7 +1077,7 @@ effective_date,symbol,action,announcement_date,source_url,note
 2020-09-25,SHILPAMED,include,2020-08-20,https://niftyindices.com/Press_Release/ind_prs20082020.pdf,Shilpa Medicare Ltd.
 2020-09-25,SOLARA,include,2020-08-20,https://niftyindices.com/Press_Release/ind_prs20082020.pdf,Solara Active Pharma Sciences Ltd.
 2020-09-25,SPANDANA,exclude,2020-09-07,https://niftyindices.com/Press_Release/ind_prs07092020.pdf,Spandana Sphoorty Financial Ltd.
-2020-09-25,SUPPETRO,include,2020-08-20,https://niftyindices.com/Press_Release/ind_prs20082020.pdf,Supreme Petrochem Ltd.
+2020-09-25,SPLPETRO,include,2020-08-20,https://niftyindices.com/Press_Release/ind_prs20082020.pdf,Supreme Petrochem Ltd.
 2020-09-25,SWARAJENG,include,2020-09-07,https://niftyindices.com/Press_Release/ind_prs07092020.pdf,Swaraj Engines Ltd.
 2020-09-25,TAKE,exclude,2020-08-20,https://niftyindices.com/Press_Release/ind_prs20082020.pdf,Take Solutions Ltd.
 2020-09-25,TATACHEM,include,2020-08-20,https://niftyindices.com/Press_Release/ind_prs20082020.pdf,Tata Chemicals Ltd.
@@ -1254,7 +1254,7 @@ effective_date,symbol,action,announcement_date,source_url,note
 2022-03-31,VALIANTORG,exclude,2022-02-24,https://niftyindices.com/Press_Release/ind_prs24022022_1.pdf,Valiant Organics Ltd.
 2022-03-31,VIJAYA,include,2022-02-24,https://niftyindices.com/Press_Release/ind_prs24022022_1.pdf,Vijaya Diagnostic Centre Ltd.
 2022-04-07,MTARTECH,include,2022-04-06,https://niftyindices.com/Press_Release/ind_prs06042022.pdf,MTAR Technologies Ltd.
-2022-04-07,SUPPETRO,exclude,2022-04-06,https://niftyindices.com/Press_Release/ind_prs06042022.pdf,Supreme Petrochem Ltd.
+2022-04-07,SPLPETRO,exclude,2022-04-06,https://niftyindices.com/Press_Release/ind_prs06042022.pdf,Supreme Petrochem Ltd.
 2022-04-12,BEML,exclude,2022-04-05,https://niftyindices.com/Press_Release/ind_prs05042022_1.pdf,BEML Ltd.
 2022-04-12,CGCL,include,2022-04-05,https://niftyindices.com/Press_Release/ind_prs05042022_1.pdf,Capri Global Capital Ltd.
 2022-05-31,JSLHISAR,exclude,2022-05-24,https://niftyindices.com/Press_Release/ind_prs24052022.pdf,Jindal Stainless (Hisar) Ltd.
