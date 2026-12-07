@@ -57,3 +57,21 @@ def test_self_maps_and_same_day_reversals_do_not_loop(tmp_path):
     r = SymbolResolver(ch)
     assert r.resolve("QUALITY", "2017-01-01") == "QUALITY"
     assert r.resolve("AAA", "2018-06-01") == "BBB"         # same-day reversal is not followed back
+
+
+def test_isin_renames_found_and_combined():
+    from imvf.data.symbols import combine_symbol_changes, isin_symbol_changes
+    d = pd.to_datetime
+    panel = pd.DataFrame({
+        "date": d(["2022-01-11", "2022-01-12", "2022-01-13", "2022-01-14", "2022-01-12", "2022-01-13"]),
+        "symbol": ["PHILIPCARB", "PHILIPCARB", "PCBL", "PCBL", "AAA", "BBB"],
+        "isin": ["INE602A01023"] * 4 + ["INE1", "INE2"]})
+    found = isin_symbol_changes(panel)
+    assert found[["old", "new"]].values.tolist() == [["PHILIPCARB", "PCBL"]]
+    assert found["change_date"].iloc[0] == pd.Timestamp("2022-01-13")
+    nse = pd.DataFrame({"old": ["X"], "new": ["Y"], "change_date": d(["2020-01-01"])})
+    both = combine_symbol_changes(nse, found)
+    r = SymbolResolver(both)
+    assert r.resolve("PHILIPCARB", "2021-06-01") == "PCBL" and r.resolve("X", "2019-01-01") == "Y"
+    # already in NSE's file: not added twice
+    assert len(combine_symbol_changes(both, found)) == 2

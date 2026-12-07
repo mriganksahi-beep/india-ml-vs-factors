@@ -26,7 +26,8 @@ from datetime import datetime
 # "b) Nifty 500", "3) S&P CNX 500 Index", "(1) CNX 500 Index:", "1) NIFTY 500 Index"
 INDEX_HEADER = re.compile(
     r"^\s*(?:\(?[A-Za-z0-9]{1,2}[\).]\s*)?(?:S&P\s+)?(?:NIFTY|CNX)\s*500(?:\s+Index)?\s*:?\s*$", re.I)
-ANY_SECTION = re.compile(r"^\s*(?:\(?[a-z0-9]{1,2}\)\s+\S|[A-Z]\.\s+\S)")
+# Start of any section: "b) Nifty 500", "(2) CNX Nifty", "B. Replacements", "5. CNX Midcap index:"
+ANY_SECTION = re.compile(r"^\s*(?:\(?[a-z0-9]{1,2}\)\s+\S|[A-Z]\.\s+\S|\d{1,2}\.\s+[A-Za-z])")
 _DATE = r"[A-Z][a-z]+\s+\d{1,2},\s*\d{4}"
 # Older releases add a per-row effective date: "1 Zuari Industries Limited ZUARIAGRO April 9, 2012"
 ROW = re.compile(rf"^\s*\d+\s+(.+?)\s+([A-Z0-9][A-Z0-9&\-]{{1,19}})\s*[\*#]*\s*(?:({_DATE})\s*)?$")
@@ -36,6 +37,11 @@ FURNITURE = re.compile(r"^\s*(?:sr\.?(?:\s*no\.?)?|no\.|(?:sr\.?\s*no\.?\s*)?(?:
 # "effective from March 28, 2014", "Replacements effective March 24, 2015", "w.e.f. March 27, 2020"
 EFFECTIVE = re.compile(r"(?:effective(?:\s+from)?|w\.e\.f\.?)\s+([A-Z][a-z]+\s+\d{1,2},\s*\d{4})", re.I)
 MENTION = re.compile(r"\b(?:NIFTY|CNX)\s*500\b(?!\s*(?:Multicap|Value|Momentum|Quality|Equal|Ahimsa|LargeMidSmall|Shariah|Low|Flexicap|Healthcare))", re.I)
+# "... DVR (Symbol: TATAMTRDVR) shall be excluded from the following indices:" + a list of index names
+LISTED_INDICES = re.compile(
+    r"\(Symbol:\s*([A-Z0-9][A-Z0-9&\-]{1,19})\)\s*shall\s+be\s+(excluded|included)\s+(?:from|in)\s+"
+    r"the\s+following\s+indices", re.I)
+INDEX_NAME_ROW = re.compile(r"^\s*\d+\s+(?:S&P\s+)?(?:NIFTY|CNX)\s*500(?:\s+Index)?\s*$", re.I)
 FILENAME_DATE = re.compile(r"ind_prs(\d{2})(\d{2})(\d{4})", re.I)
 
 
@@ -118,6 +124,22 @@ def parse_release_text(text: str) -> ParsedRelease:
         elif mode and line.strip() and not FURNITURE.match(line):
             out.flags.append(f"unparsed line in Nifty 500 section: {line.strip()[:80]}")
 
+    # One stock, a list of indices: "(Symbol: X) shall be excluded from the following indices:"
+    for m in LISTED_INDICES.finditer(text):
+        start = text.count("\n", 0, m.end())
+        block = []
+        for line in lines[start + 1:start + 60]:
+            if re.match(r"^\s*\d+\s+\S", line) or re.match(r"^\s*sr\.?\s*no", line, re.I):
+                block.append(line)
+            elif block:
+                break
+        if any(INDEX_NAME_ROW.match(b) for b in block):
+            action = "exclude" if m.group(2).lower() == "excluded" else "include"
+            if (m.group(1), action) not in {(s_, a_) for s_, a_, _ in out.events}:
+                out.events.append((m.group(1), action, "listed-indices notice"))
+                current = next((d for ln, d in reversed(eff_at) if ln <= start), None)
+                if current and current != out.effective_date:
+                    out.row_dates[len(out.events) - 1] = current
     if out.events and len(out.row_dates) == len(out.events):
         out.flags = [f for f in out.flags if f != "no effective date found"]   # every row carries its own
     if MENTION.search(text) and not out.events:

@@ -158,3 +158,43 @@ def test_latest_date_above_a_row_applies():
     r = parse_release_text(TWO_PARTS)
     assert {s: r.effective_date_of(i) for i, (s, _, _) in enumerate(r.events)} == {
         "ALPHA": "2015-03-24", "BETA": "2015-03-24", "GAMMA": "2015-03-27", "DELTA": "2015-03-27"}
+
+
+DOT_NUMBERED = """These changes shall be effective from November 28, 2014 (close of November 27, 2014).
+4. CNX 500 index:
+The following company is being excluded:
+Sr. No. Company Name Symbol
+1 Ranbaxy Laboratories Ltd. RANBAXY
+The following company is being included:
+Sr. No. Company Name Symbol
+1 Tilaknagar Industries Ltd. TI
+5. CNX Midcap index:
+The following company is being included:
+Sr. No. Company Name Symbol
+1 Jaiprakash Associates Ltd. JPASSOCIAT
+"""
+
+
+def test_dot_numbered_sections_end_the_nifty_500_section():
+    r = parse_release_text(DOT_NUMBERED)
+    assert [(s, a) for s, a, _ in r.events] == [("RANBAXY", "exclude"), ("TI", "include")]
+
+
+LISTED = """These changes shall become effective from August 30, 2024 (close of August 29, 2024).
+A. Exclusion of Tata Motors Ltd. 'A' Ordinary Shares - DVR:
+On account of ... Tata Motors Ltd., 'A' Ordinary Shares -
+DVR (Symbol: TATAMTRDVR) shall be excluded from the following indices:
+Sr. No. Index Name
+1 Nifty 100
+2 Nifty 500
+3 Nifty500 Equal Weight
+Consequently, the equity shares of Tata Motors Ltd. shall be revised.
+"""
+
+
+def test_one_stock_listed_indices_notice():
+    r = parse_release_text(LISTED)
+    assert [(s, a, r.effective_date_of(i)) for i, (s, a, _) in enumerate(r.events)] == [
+        ("TATAMTRDVR", "exclude", "2024-08-30")]
+    r2 = parse_release_text(LISTED.replace("2 Nifty 500\n", ""))
+    assert r2.events == []          # only Nifty 500 matters, not Nifty500 Equal Weight

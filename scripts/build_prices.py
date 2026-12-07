@@ -20,6 +20,7 @@ Outputs (data/interim/, not committed):
   ca_review.csv             corporate-action texts that could not be read or conflict
   bc_unaligned.csv          corporate-action lines whose columns could not be located
   adjustments_audit.csv     every factor considered, its source, and whether it was applied
+  symbol_changes_all.csv    NSE's symbol changes plus renames found by ISIN (used by later steps)
   return_suspects.csv       non-first-day |return| > 50%, for review (kept in the data), with
                             the stock's liquidity rank that day (1 = most traded)
   calendar_audit.csv        stocks traded per session vs local median; thin sessions flagged
@@ -33,7 +34,7 @@ from imvf.data.adjust import add_adjusted_returns
 from imvf.data.corporate_actions import (build_events, load_manual_events, merge_manual_events,
                                          parse_nse_date, read_bc_files)
 from imvf.data.bhavcopy import one_row_per_symbol, parse_bhavcopy
-from imvf.data.symbols import SymbolResolver, load_symbol_changes
+from imvf.data.symbols import SymbolResolver, combine_symbol_changes, isin_symbol_changes, load_symbol_changes
 
 THIN_SESSION_RATIO = 0.5   # same rule as the author's earlier calendar audit
 LIQUIDITY_WINDOW = 60      # sessions of median traded value used to rank suspects
@@ -107,7 +108,11 @@ def main() -> None:
         bc, unaligned = read_bc_files(raw_dir.parent / "pr")
         print(f"parsed {panel['date'].nunique()} sessions, {len(panel):,} rows, {panel['symbol'].nunique()} symbols")
 
-    changes = load_symbol_changes(str(repo_path(cfg["paths"]["reference"]) / "symbol_changes.csv"))
+    changes = combine_symbol_changes(
+        load_symbol_changes(str(repo_path(cfg["paths"]["reference"]) / "symbol_changes.csv")),
+        isin_symbol_changes(panel))
+    # Every later step (membership, research) resolves symbols with this same table.
+    changes.to_csv(interim / "symbol_changes_all.csv", index=False)
     panel["stock_id"] = SymbolResolver(changes).resolve_frame(panel)
     dup = panel.duplicated(["date", "stock_id"])
     if dup.any():

@@ -91,3 +91,39 @@ class SymbolResolver:
         mapping = {(s, d): self.resolve(s, d) for s, d in affected.itertuples(index=False)}
         keys = list(zip(df[symbol_col], df[date_col]))
         return pd.Series([mapping.get(k, k[0]) for k in keys], index=df.index, name="stock_id")
+
+
+def isin_symbol_changes(panel: pd.DataFrame, report_gap_days: int = 30) -> pd.DataFrame:
+    """Symbol changes visible in the prices: one ISIN traded under two symbols, one after the other.
+
+    NSE's symbol-change file misses some renames (e.g. PHILIPCARB -> PCBL in 2022).
+    A rename keeps the security's ISIN, so when the symbols carrying one ISIN
+    trade in consecutive, non-overlapping periods, each switch is a rename dated
+    at the new symbol's first trade. Switches after a long pause in trading are
+    printed for review (suspensions and relistings, still the same security).
+    Rows without an ISIN (early bhavcopy files) cannot be used.
+    """
+    spans = (panel.dropna(subset=["isin"]).groupby(["isin", "symbol"])["date"]
+             .agg(first="min", last="max").reset_index().sort_values(["isin", "first"]))
+    rows = []
+    for isin, g in spans.groupby("isin", sort=False):
+        r = g.to_dict("records")
+        for a, b in zip(r, r[1:]):
+            if a["symbol"] != b["symbol"] and a["last"] < b["first"]:
+                rows.append({"old": a["symbol"], "new": b["symbol"], "change_date": b["first"],
+                             "isin": isin, "gap_days": (b["first"] - a["last"]).days})
+    out = pd.DataFrame(rows, columns=["old", "new", "change_date", "isin", "gap_days"])
+    long_gap = out[out["gap_days"] > report_gap_days]
+    if len(long_gap):
+        print(f"ISIN renames after more than {report_gap_days} days without trading "
+              f"(kept as the same security): {long_gap[['old', 'new', 'change_date', 'gap_days']].to_dict('records')}")
+    return out.sort_values("change_date").reset_index(drop=True)
+
+
+def combine_symbol_changes(nse: pd.DataFrame, from_isin: pd.DataFrame) -> pd.DataFrame:
+    """NSE's file plus ISIN-detected renames it lacks (matched on old and new symbol)."""
+    known = set(zip(nse["old"], nse["new"]))
+    extra = from_isin[[(o, n) not in known for o, n in zip(from_isin["old"], from_isin["new"])]]
+    print(f"symbol changes: {len(nse)} from NSE's file, {len(extra)} more found by ISIN")
+    return (pd.concat([nse, extra[["old", "new", "change_date"]]], ignore_index=True)
+            .sort_values("change_date").reset_index(drop=True))

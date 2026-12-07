@@ -61,7 +61,11 @@ def main() -> None:
     anchor_df = pd.read_csv(anchor_path)
     sym_col = next(c for c in anchor_df.columns if c.strip().lower() == "symbol")
 
-    resolver = SymbolResolver(load_symbol_changes(str(ref / "symbol_changes.csv")))
+    all_changes = repo_path(cfg["paths"]["interim"]) / "symbol_changes_all.csv"
+    if all_changes.exists():      # NSE's file plus ISIN-detected renames, written by build_prices.py
+        resolver = SymbolResolver(pd.read_csv(all_changes, parse_dates=["change_date"]))
+    else:
+        resolver = SymbolResolver(load_symbol_changes(str(ref / "symbol_changes.csv")))
     events = load_events(str(ref / "nifty500_events.csv"))
     events["symbol"] = [resolver.resolve(s, d) for s, d in zip(events["symbol"], events["effective_date"])]
     anchor = [resolver.resolve(s, anchor_date) for s in anchor_df[sym_col].astype(str)]
