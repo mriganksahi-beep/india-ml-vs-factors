@@ -51,3 +51,76 @@ def test_announcement_date_from_filename():
     assert announcement_date_from_url("https://niftyindices.com/Press_Release/ind_prs17082023.pdf") == "2023-08-17"
     assert announcement_date_from_url("https://x/ind_prs15092025_1.pdf") == "2025-09-15"
     assert announcement_date_from_url("https://x/other.pdf") is None
+
+
+OLD_PER_ROW_DATES = """PRESS RELEASE
+The Index Maintenance Sub-Committee has decided to make the following changes in
+various indices in this regard as per the effective dates given below:
+1) S&P CNX 500 Index
+The following companies are being excluded:
+Sr. No. Company Name Symbol Effective Date
+1 Zuari Industries Limited ZUARIAGRO April 9, 2012
+2 Alfa Laval (India) Limited ALFALAVAL April 12, 2012
+The following companies are being included:
+Sr. No. Company Name Symbol Effective Date
+1 United Breweries (Holdings) Limited UBHOLDINGS April 9, 2012
+2 J. Kumar Infraprojects Limited JKIL April 12, 2012
+2) CNX Smallcap Index
+The following company is being excluded:
+Sr. No. Company Name Symbol Effective Date
+1 Zuari Industries Limited ZUARIAGRO April 9, 2012
+Place: Mumbai
+Date: April 4, 2012
+"""
+
+SINGLE_INDEX_NO_HEADER = """PRESS RELEASE
+The Index Maintenance Sub-Committee has decided to make the following change in
+CNX 500 index to be effective from June 30, 2014 on account of proposed scheme of
+arrangement in Mahindra Ugine Steel Company Ltd.
+The following company is being excluded:
+Sr. No. Company Name Symbol
+1 Mahindra Ugine Steel Company Ltd. MAHINDUGIN
+The following company is being included:
+Sr. No. Company Name Symbol
+1 Rain Industries Ltd. RAIN
+Place: Mumbai
+Date: June 18, 2014
+"""
+
+SPLIT_TABLE_HEADER = """These changes shall become effective from March 16, 2017 (close of March 15, 2017).
+(1) NIFTY 500 Index:
+The following companies are being excluded:
+Sr.
+Company Name Symbol
+No.
+1 State Bank of Mysore MYSOREBANK
+The following companies are being included:
+Sr.
+Company Name Symbol
+No.
+1 Mahanagar Gas Ltd. MGL
+2) NIFTY Smallcap 250
+The following companies are being excluded:
+1 State Bank of Mysore MYSOREBANK
+"""
+
+
+def test_old_release_with_per_row_dates():
+    r = parse_release_text(OLD_PER_ROW_DATES)
+    assert [(s, a, r.effective_date_of(i)) for i, (s, a, _) in enumerate(r.events)] == [
+        ("ZUARIAGRO", "exclude", "2012-04-09"), ("ALFALAVAL", "exclude", "2012-04-12"),
+        ("UBHOLDINGS", "include", "2012-04-09"), ("JKIL", "include", "2012-04-12")]
+    assert r.flags == []
+
+
+def test_single_index_notice_without_section_header():
+    r = parse_release_text(SINGLE_INDEX_NO_HEADER)
+    assert r.effective_date == "2014-06-30"
+    assert [(s, a) for s, a, _ in r.events] == [("MAHINDUGIN", "exclude"), ("RAIN", "include")]
+    assert r.flags == []
+
+
+def test_bracketed_header_and_split_table_header():
+    r = parse_release_text(SPLIT_TABLE_HEADER)
+    assert [(s, a) for s, a, _ in r.events] == [("MYSOREBANK", "exclude"), ("MGL", "include")]
+    assert r.flags == []

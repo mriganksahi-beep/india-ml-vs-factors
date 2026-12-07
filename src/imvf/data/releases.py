@@ -23,9 +23,16 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
-INDEX_HEADER = re.compile(r"^\s*(?:[A-Za-z0-9]{1,2}[\).]\s*)?(?:S&P\s+)?(?:NIFTY|CNX)\s*500\s*$", re.I)
-ANY_SECTION = re.compile(r"^\s*(?:[a-z0-9]{1,2}\)\s+\S|[A-Z]\.\s+\S)")
-ROW = re.compile(r"^\s*\d+\s+(.+?)\s+([A-Z0-9][A-Z0-9&\-]{1,19})\s*[\*#]*\s*$")
+# "b) Nifty 500", "3) S&P CNX 500 Index", "(1) CNX 500 Index:", "1) NIFTY 500 Index"
+INDEX_HEADER = re.compile(
+    r"^\s*(?:\(?[A-Za-z0-9]{1,2}[\).]\s*)?(?:S&P\s+)?(?:NIFTY|CNX)\s*500(?:\s+Index)?\s*:?\s*$", re.I)
+ANY_SECTION = re.compile(r"^\s*(?:\(?[a-z0-9]{1,2}\)\s+\S|[A-Z]\.\s+\S)")
+_DATE = r"[A-Z][a-z]+\s+\d{1,2},\s*\d{4}"
+# Older releases add a per-row effective date: "1 Zuari Industries Limited ZUARIAGRO April 9, 2012"
+ROW = re.compile(rf"^\s*\d+\s+(.+?)\s+([A-Z0-9][A-Z0-9&\-]{{1,19}})\s*[\*#]*\s*(?:({_DATE})\s*)?$")
+# Table furniture that is not a row: "Sr.", "No.", "Sr. No. Company Name Symbol", page numbers
+FURNITURE = re.compile(r"^\s*(?:sr\.?(?:\s*no\.?)?|no\.|(?:sr\.?\s*no\.?\s*)?(?:company|scrip)\s+name.*|\d{1,2}|page\s+\d+|place\s*:.*|date\s*:.*)\s*$",
+                       re.I)
 EFFECTIVE = re.compile(r"effective\s+from\s+([A-Z][a-z]+\s+\d{1,2},\s*\d{4})", re.I)
 MENTION = re.compile(r"\b(?:NIFTY|CNX)\s*500\b(?!\s*(?:Multicap|Value|Momentum|Quality|Equal|Ahimsa|LargeMidSmall|Shariah|Low|Flexicap|Healthcare))", re.I)
 FILENAME_DATE = re.compile(r"ind_prs(\d{2})(\d{2})(\d{4})", re.I)
@@ -36,6 +43,10 @@ class ParsedRelease:
     effective_date: str | None
     events: list[tuple[str, str, str]] = field(default_factory=list)   # (symbol, action, company)
     flags: list[str] = field(default_factory=list)
+    row_dates: dict[int, str] = field(default_factory=dict)   # event index -> its own effective date
+
+    def effective_date_of(self, i: int) -> str | None:
+        return self.row_dates.get(i, self.effective_date)
 
 
 def announcement_date_from_url(url: str) -> str | None:
@@ -65,6 +76,12 @@ def parse_release_text(text: str) -> ParsedRelease:
 
     lines = text.splitlines()
     in_section, mode = False, None
+    # Single-index notices (e.g. 2014-2015) have no section header: "...change in CNX 500
+    # index ... The following company is being excluded:". Treat the whole text as the section.
+    has_header = any(INDEX_HEADER.match(line) for line in lines)
+    has_other_sections = any(ANY_SECTION.match(line) for line in lines)
+    if not has_header and not has_other_sections and MENTION.search(text):
+        in_section = True
     for line in lines:
         if INDEX_HEADER.match(line):
             in_section, mode = True, None
@@ -86,9 +103,14 @@ def parse_release_text(text: str) -> ParsedRelease:
         m = ROW.match(line)
         if m and mode:
             out.events.append((m.group(2), mode, m.group(1).strip()))
-        elif mode and line.strip() and not line.lower().startswith("sr."):
+            if m.group(3):
+                d = datetime.strptime(re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", m.group(3))), "%B %d, %Y")
+                out.row_dates[len(out.events) - 1] = d.strftime("%Y-%m-%d")
+        elif mode and line.strip() and not FURNITURE.match(line):
             out.flags.append(f"unparsed line in Nifty 500 section: {line.strip()[:80]}")
 
+    if out.events and len(out.row_dates) == len(out.events):
+        out.flags = [f for f in out.flags if f != "no effective date found"]   # every row carries its own
     if MENTION.search(text) and not out.events:
         out.flags.append("mentions Nifty 500 but no events parsed (table layout, revocation or old format)")
     n_inc = sum(1 for _, a, _ in out.events if a == "include")

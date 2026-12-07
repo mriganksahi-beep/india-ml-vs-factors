@@ -132,8 +132,8 @@ def parse_all(pdf_dir, out) -> None:
         except Exception as exc:          # a corrupt PDF must be visible, not skipped
             flags.append({"file": path.name, "url": url, "flag": f"pdf read error: {exc}"})
             continue
-        for sym, action, company in parsed.events:
-            events.append({"effective_date": parsed.effective_date, "symbol": sym, "action": action,
+        for i, (sym, action, company) in enumerate(parsed.events):
+            events.append({"effective_date": parsed.effective_date_of(i), "symbol": sym, "action": action,
                            "announcement_date": announced, "source_url": url, "note": company})
         for f in parsed.flags:
             flags.append({"file": path.name, "url": url, "flag": f})
