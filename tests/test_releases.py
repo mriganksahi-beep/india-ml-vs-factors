@@ -124,3 +124,37 @@ def test_bracketed_header_and_split_table_header():
     r = parse_release_text(SPLIT_TABLE_HEADER)
     assert [(s, a) for s, a, _ in r.events] == [("MYSOREBANK", "exclude"), ("MGL", "include")]
     assert r.flags == []
+
+
+RESCHEDULED = """On February 16, 2017 IISL had announced replacements that shall become effective from March 31, 2017.
+In view of the above, the date has been rescheduled and shall become effective from March 16, 2017 (close
+of March 15, 2017) instead of March 31, 2017.
+1) NIFTY 500 Index
+The following companies are being excluded:
+1 State Bank of Mysore MYSOREBANK
+The following companies are being included:
+1 Mahanagar Gas Ltd. MGL
+"""
+
+TWO_PARTS = """A. Replacements effective March 24, 2015 (close of March 23, 2015):
+1) CNX 500 Index
+The following company is being excluded:
+1 Alpha Ltd. ALPHA
+The following company is being included:
+1 Beta Ltd. BETA
+B. Replacements effective March 27, 2015 (close of March 26, 2015):
+1) CNX 500 Index
+The following company is being excluded:
+1 Gamma Ltd. GAMMA
+The following company is being included:
+1 Delta Ltd. DELTA
+"""
+
+
+def test_latest_date_above_a_row_applies():
+    r = parse_release_text(RESCHEDULED)
+    assert {s: r.effective_date_of(i) for i, (s, _, _) in enumerate(r.events)} == {
+        "MYSOREBANK": "2017-03-16", "MGL": "2017-03-16"}
+    r = parse_release_text(TWO_PARTS)
+    assert {s: r.effective_date_of(i) for i, (s, _, _) in enumerate(r.events)} == {
+        "ALPHA": "2015-03-24", "BETA": "2015-03-24", "GAMMA": "2015-03-27", "DELTA": "2015-03-27"}

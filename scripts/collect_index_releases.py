@@ -60,7 +60,7 @@ def cdx_query(client: PoliteClient, url: str, prefix: bool) -> list[dict]:
 
 def pdf_text(raw: bytes) -> str:
     with pdfplumber.open(io.BytesIO(raw)) as pdf:
-        return "\n".join(page.extract_text() or "" for page in pdf.pages)
+        return "\n".join(page.dedupe_chars().extract_text() or "" for page in pdf.pages)
 
 
 def fetch_live_or_archived(client: PoliteClient, original: str, timestamp: str) -> tuple[bytes | None, str]:

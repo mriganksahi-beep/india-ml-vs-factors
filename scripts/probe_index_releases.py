@@ -118,7 +118,7 @@ def probe(start: str, end: str, pdf_dir, log_path) -> None:
 
 def pdf_text(raw: bytes) -> str:
     with pdfplumber.open(io.BytesIO(raw)) as pdf:
-        return "\n".join(page.extract_text() or "" for page in pdf.pages)
+        return "\n".join(page.dedupe_chars().extract_text() or "" for page in pdf.pages)
 
 
 def parse_all(pdf_dir, out) -> None:

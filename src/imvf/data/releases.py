@@ -33,7 +33,8 @@ ROW = re.compile(rf"^\s*\d+\s+(.+?)\s+([A-Z0-9][A-Z0-9&\-]{{1,19}})\s*[\*#]*\s*(
 # Table furniture that is not a row: "Sr.", "No.", "Sr. No. Company Name Symbol", page numbers
 FURNITURE = re.compile(r"^\s*(?:sr\.?(?:\s*no\.?)?|no\.|(?:sr\.?\s*no\.?\s*)?(?:company|scrip)\s+name.*|\d{1,2}|page\s+\d+|place\s*:.*|date\s*:.*)\s*$",
                        re.I)
-EFFECTIVE = re.compile(r"effective\s+from\s+([A-Z][a-z]+\s+\d{1,2},\s*\d{4})", re.I)
+# "effective from March 28, 2014", "Replacements effective March 24, 2015", "w.e.f. March 27, 2020"
+EFFECTIVE = re.compile(r"(?:effective(?:\s+from)?|w\.e\.f\.?)\s+([A-Z][a-z]+\s+\d{1,2},\s*\d{4})", re.I)
 MENTION = re.compile(r"\b(?:NIFTY|CNX)\s*500\b(?!\s*(?:Multicap|Value|Momentum|Quality|Equal|Ahimsa|LargeMidSmall|Shariah|Low|Flexicap|Healthcare))", re.I)
 FILENAME_DATE = re.compile(r"ind_prs(\d{2})(\d{2})(\d{4})", re.I)
 
@@ -61,13 +62,15 @@ def announcement_date_from_url(url: str) -> str | None:
 
 
 def parse_release_text(text: str) -> ParsedRelease:
-    eff_dates = []
-    for raw in EFFECTIVE.findall(text):
+    eff_dates, eff_at = [], []          # eff_at: (line number where the date ends, date)
+    for m in EFFECTIVE.finditer(text):
         try:
-            normal = re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", raw))
-            eff_dates.append(datetime.strptime(normal, "%B %d, %Y").strftime("%Y-%m-%d"))
+            normal = re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", m.group(1)))
+            d = datetime.strptime(normal, "%B %d, %Y").strftime("%Y-%m-%d")
         except ValueError:
-            pass
+            continue
+        eff_dates.append(d)
+        eff_at.append((text.count("\n", 0, m.end()), d))
     out = ParsedRelease(effective_date=eff_dates[0] if eff_dates else None)
     if len(set(eff_dates)) > 1:
         out.flags.append(f"several effective dates {sorted(set(eff_dates))}: check which applies to Nifty 500")
@@ -82,7 +85,11 @@ def parse_release_text(text: str) -> ParsedRelease:
     has_other_sections = any(ANY_SECTION.match(line) for line in lines)
     if not has_header and not has_other_sections and MENTION.search(text):
         in_section = True
-    for line in lines:
+    for n, line in enumerate(lines):
+        # The latest effective date stated above a row applies to it: a release can move a
+        # date ("... effective from March 16, 2017 ... instead of March 31, 2017") or give
+        # each part its own ("A. Replacements effective March 24, 2015 ...").
+        current = next((d for ln, d in reversed(eff_at) if ln <= n), None)
         if INDEX_HEADER.match(line):
             in_section, mode = True, None
             continue
@@ -103,6 +110,8 @@ def parse_release_text(text: str) -> ParsedRelease:
         m = ROW.match(line)
         if m and mode:
             out.events.append((m.group(2), mode, m.group(1).strip()))
+            if current and current != out.effective_date:
+                out.row_dates[len(out.events) - 1] = current
             if m.group(3):
                 d = datetime.strptime(re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", m.group(3))), "%B %d, %Y")
                 out.row_dates[len(out.events) - 1] = d.strftime("%Y-%m-%d")
