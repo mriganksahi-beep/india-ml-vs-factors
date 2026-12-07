@@ -1,0 +1,228 @@
+{
+ "random_pairs_agree": "20/20",
+ "random_pairs": [
+  {
+   "stock_id": "ZFCVINDIA",
+   "date": "2020-03-24",
+   "in_panel": true,
+   "member_by_spells": true,
+   "agree": true
+  },
+  {
+   "stock_id": "OBEROIRLTY",
+   "date": "2016-04-06",
+   "in_panel": true,
+   "member_by_spells": true,
+   "agree": true
+  },
+  {
+   "stock_id": "ABCAPITAL",
+   "date": "2021-08-06",
+   "in_panel": true,
+   "member_by_spells": true,
+   "agree": true
+  },
+  {
+   "stock_id": "SANOFI",
+   "date": "2020-08-17",
+   "in_panel": true,
+   "member_by_spells": true,
+   "agree": true
+  },
+  {
+   "stock_id": "MINDTREE",
+   "date": "2021-10-29",
+   "in_panel": true,
+   "member_by_spells": true,
+   "agree": true
+  },
+  {
+   "stock_id": "RALLIS",
+   "date": "2022-08-04",
+   "in_panel": true,
+   "member_by_spells": true,
+   "agree": true
+  },
+  {
+   "stock_id": "METROBRAND",
+   "date": "2023-04-21",
+   "in_panel": true,
+   "member_by_spells": true,
+   "agree": true
+  },
+  {
+   "stock_id": "PNB",
+   "date": "2023-11-28",
+   "in_panel": true,
+   "member_by_spells": true,
+   "agree": true
+  },
+  {
+   "stock_id": "BPCL",
+   "date": "2016-01-13",
+   "in_panel": true,
+   "member_by_spells": true,
+   "agree": true
+  },
+  {
+   "stock_id": "PCBL",
+   "date": "2021-09-29",
+   "in_panel": true,
+   "member_by_spells": true,
+   "agree": true
+  },
+  {
+   "stock_id": "KSB",
+   "date": "2019-08-22",
+   "in_panel": false,
+   "member_by_spells": false,
+   "agree": true
+  },
+  {
+   "stock_id": "ASTRAL",
+   "date": "2014-07-28",
+   "in_panel": false,
+   "member_by_spells": false,
+   "agree": true
+  },
+  {
+   "stock_id": "CREDITACC",
+   "date": "2018-11-16",
+   "in_panel": false,
+   "member_by_spells": false,
+   "agree": true
+  },
+  {
+   "stock_id": "SNOWMAN",
+   "date": "2015-11-18",
+   "in_panel": false,
+   "member_by_spells": false,
+   "agree": true
+  },
+  {
+   "stock_id": "ALKYLAMINE",
+   "date": "2020-04-29",
+   "in_panel": false,
+   "member_by_spells": false,
+   "agree": true
+  },
+  {
+   "stock_id": "STCINDIA",
+   "date": "2015-09-11",
+   "in_panel": false,
+   "member_by_spells": false,
+   "agree": true
+  },
+  {
+   "stock_id": "FCONSUMER",
+   "date": "2023-04-28",
+   "in_panel": false,
+   "member_by_spells": false,
+   "agree": true
+  },
+  {
+   "stock_id": "NEUEON",
+   "date": "2016-01-05",
+   "in_panel": false,
+   "member_by_spells": false,
+   "agree": true
+  },
+  {
+   "stock_id": "RAMCOSYS",
+   "date": "2015-02-28",
+   "in_panel": false,
+   "member_by_spells": false,
+   "agree": true
+  },
+  {
+   "stock_id": "ACUTAAS",
+   "date": "2022-01-10",
+   "in_panel": false,
+   "member_by_spells": false,
+   "agree": true
+  }
+ ],
+ "panel_rows_not_member": 0,
+ "member_price_rows_missing_from_panel": 0,
+ "panel_rows_not_in_member_price_rows": 0,
+ "boundary": [
+  {
+   "stock": "BOSCH-HCIL",
+   "start": "2019-09-27",
+   "end": "2020-09-30",
+   "session_before_start_in_panel": false,
+   "first_session_on_or_after_start_in_panel": true,
+   "last_session_before_end_in_panel": true,
+   "first_session_on_or_after_end_in_panel": false
+  },
+  {
+   "stock": "MINDACORP",
+   "start": "2016-04-01",
+   "end": "2016-09-30",
+   "session_before_start_in_panel": false,
+   "first_session_on_or_after_start_in_panel": true,
+   "last_session_before_end_in_panel": true,
+   "first_session_on_or_after_end_in_panel": false
+  },
+  {
+   "stock": "FMGOETZE",
+   "start": "2017-03-31",
+   "end": "2017-09-29",
+   "session_before_start_in_panel": false,
+   "first_session_on_or_after_start_in_panel": true,
+   "last_session_before_end_in_panel": true,
+   "first_session_on_or_after_end_in_panel": false
+  }
+ ],
+ "members_minus_priced_per_day": {
+  "min": 0,
+  "max": 1,
+  "mean": 0.006472491909385114,
+  "days_gap_gt_3": 0
+ },
+ "members_2015_06_30": 500,
+ "members_2015_not_in_today_list": 252,
+ "n_2015_members_that_stopped_trading_before_2024": 60,
+ "delisted_examples": [
+  {
+   "stock": "ABGSHIP",
+   "last_trade": "2019-05-15",
+   "panel_rows": 676,
+   "last_panel_date": "2016-09-29"
+  },
+  {
+   "stock": "ABIRLANUVO",
+   "last_trade": "2017-07-04",
+   "panel_rows": 603,
+   "last_panel_date": "2017-05-25"
+  },
+  {
+   "stock": "ADVANTA",
+   "last_trade": "2016-07-29",
+   "panel_rows": 570,
+   "last_panel_date": "2016-04-28"
+  },
+  {
+   "stock": "AJRINFRA",
+   "last_trade": "2023-10-03",
+   "panel_rows": 553,
+   "last_panel_date": "2016-03-31"
+  },
+  {
+   "stock": "ALBK",
+   "last_trade": "2020-03-19",
+   "panel_rows": 1475,
+   "last_panel_date": "2019-12-26"
+  },
+  {
+   "stock": "AMTEKAUTO",
+   "last_trade": "2019-04-01",
+   "panel_rows": 924,
+   "last_panel_date": "2017-09-28"
+  }
+ ],
+ "panel_duplicate_keys": 0,
+ "panel_days_with_same_isin_under_two_ids": 0,
+ "panel_days_with_same_symbol_under_two_ids": 0,
+ "prices_rows_dup_stock_day": 0
+}

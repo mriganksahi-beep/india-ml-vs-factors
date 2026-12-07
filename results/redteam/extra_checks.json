@@ -1,0 +1,83 @@
+{
+ "test_rows_with_label": 980777,
+ "share_label_rows_entry_not_traded": 1.1215597429385069e-05,
+ "share_label_rows_traded_lt_15_of_21": 0.00014172436751677496,
+ "share_label_rows_fwd20_exactly_zero": 0.001449870867689597,
+ "ic20_fully_traded_label_windows_only": {
+  "rows_kept": 991038,
+  "rows_dropped": 260,
+  "lgbm": 0.07184139359934194,
+  "ridge": 0.07378225821634697,
+  "momentum": 0.06059548417714252
+ },
+ "ic20_2018_2019": {
+  "2018": {
+   "ridge_all": 0.162834674487072,
+   "ridge_fully_traded": 0.1629367262233587,
+   "lowvol_all": 0.13747693087401433,
+   "momentum_all": 0.08097662626579741
+  },
+  "2019": {
+   "ridge_all": 0.1445373271058261,
+   "ridge_fully_traded": 0.14465434364669041,
+   "lowvol_all": 0.10966184275769415,
+   "momentum_all": 0.13374626787340835
+  }
+ },
+ "universe_ids_with_multiple_issuer_codes": 0,
+ "multi_issuer_examples": [],
+ "universe_ids_with_gap_gt_1y": [
+  {
+   "stock_id": "GVKPIL",
+   "date": "2022-08-12",
+   "gap": "375.0"
+  },
+  {
+   "stock_id": "KENNAMET",
+   "date": "2026-04-20",
+   "gap": "908.0"
+  },
+  {
+   "stock_id": "KIRLFER",
+   "date": "2026-04-20",
+   "gap": "908.0"
+  }
+ ],
+ "ridge_alpha_2019_refit": {
+  "mine": [
+   {
+    "alpha": 0.1,
+    "val_ic": 0.07391908963649085,
+    "test_ic_not_used": 0.14440939852391863
+   },
+   {
+    "alpha": 1.0,
+    "val_ic": 0.07392164343622783,
+    "test_ic_not_used": 0.14440979865937595
+   },
+   {
+    "alpha": 10.0,
+    "val_ic": 0.07393954684401001,
+    "test_ic_not_used": 0.14442568235313574
+   },
+   {
+    "alpha": 100.0,
+    "val_ic": 0.07395256804031583,
+    "test_ic_not_used": 0.1445373271058261
+   },
+   {
+    "alpha": 1000.0,
+    "val_ic": 0.07353357812544288,
+    "test_ic_not_used": 0.1448098150459207
+   }
+  ],
+  "stored_chosen": 100.0,
+  "stored_val_ic": [
+   0.073919,
+   0.073922,
+   0.07394,
+   0.073953,
+   0.073534
+  ]
+ }
+}

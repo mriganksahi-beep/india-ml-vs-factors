@@ -1,0 +1,184 @@
+{
+ "scores_dup_keys": 0,
+ "scores_rows": 991298,
+ "scores_rows_without_panel_match": 0,
+ "recomputed_ic_20": {
+  "lgbm": 0.07178923117456312,
+  "ridge": 0.07370931488229632,
+  "momentum_same_days": 0.06056089418590228,
+  "days": 1959
+ },
+ "recomputed_momentum_ic_20_2014_2023": 0.06021853022043777,
+ "placebo_20_perms": {
+  "lgbm": {
+   "mean": -1.5932798568215595e-05,
+   "min": -0.00215936485238721,
+   "max": 0.00149489936028423
+  },
+  "ridge": {
+   "mean": -0.00015920375994832076,
+   "min": -0.0021994072726862907,
+   "max": 0.0020527057457831012
+  },
+  "momentum": {
+   "mean": -0.0003072446098159627,
+   "min": -0.002145329354962329,
+   "max": 0.0027956958575833892
+  }
+ },
+ "rank_recompute": [
+  {
+   "year": 2016,
+   "date": "2016-09-22",
+   "n": 501,
+   "max_abs_diff_ridge": 3.3306690738754696e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2016,
+   "date": "2016-12-12",
+   "n": 501,
+   "max_abs_diff_ridge": 2.7755575615628914e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2017,
+   "date": "2017-07-06",
+   "n": 501,
+   "max_abs_diff_ridge": 2.220446049250313e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2017,
+   "date": "2017-12-08",
+   "n": 501,
+   "max_abs_diff_ridge": 2.220446049250313e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2018,
+   "date": "2018-01-29",
+   "n": 501,
+   "max_abs_diff_ridge": 1.6653345369377348e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2018,
+   "date": "2018-12-18",
+   "n": 501,
+   "max_abs_diff_ridge": 2.220446049250313e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2019,
+   "date": "2019-04-10",
+   "n": 500,
+   "max_abs_diff_ridge": 2.220446049250313e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2019,
+   "date": "2019-08-06",
+   "n": 500,
+   "max_abs_diff_ridge": 3.3306690738754696e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2020,
+   "date": "2020-08-18",
+   "n": 501,
+   "max_abs_diff_ridge": 2.220446049250313e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2020,
+   "date": "2020-10-21",
+   "n": 500,
+   "max_abs_diff_ridge": 2.220446049250313e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2021,
+   "date": "2021-03-04",
+   "n": 500,
+   "max_abs_diff_ridge": 1.1102230246251565e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2021,
+   "date": "2021-09-06",
+   "n": 500,
+   "max_abs_diff_ridge": 2.220446049250313e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2022,
+   "date": "2022-07-18",
+   "n": 501,
+   "max_abs_diff_ridge": 2.220446049250313e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2022,
+   "date": "2022-03-23",
+   "n": 500,
+   "max_abs_diff_ridge": 2.220446049250313e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2023,
+   "date": "2023-01-20",
+   "n": 501,
+   "max_abs_diff_ridge": 1.6653345369377348e-16,
+   "max_abs_diff_lgbm": 0.0
+  },
+  {
+   "year": 2023,
+   "date": "2023-11-23",
+   "n": 501,
+   "max_abs_diff_ridge": 1.6653345369377348e-16,
+   "max_abs_diff_lgbm": 0.0
+  }
+ ],
+ "rows_with_any_nan_input_test_years": 0.02013319909855563,
+ "mean_fwd20_rank_nan_rows_vs_all": 0.492806266669567,
+ "walkforward_all_ok": true,
+ "walkforward_failures": [],
+ "score_year_mismatch": 0,
+ "adj_identity_rows": 7386084,
+ "adj_identity_max_abs_err": 2.2323765023202213e-06,
+ "adj_identity_rows_err_gt_1e-5": 0,
+ "adjustment_events_vs_universe": {
+  "demerger_neutralised": {
+   "events": 118,
+   "stock_days_with_event_in_label_window": 93,
+   "stock_days_with_event_on_entry_day": 1
+  },
+  "nse_ca_price_matched": {
+   "events": 5,
+   "stock_days_with_event_in_label_window": 77,
+   "stock_days_with_event_on_entry_day": 4
+  },
+  "nse_corporate_action": {
+   "events": 1167,
+   "stock_days_with_event_in_label_window": 4619,
+   "stock_days_with_event_on_entry_day": 233
+  },
+  "nse_prev_close": {
+   "events": 115,
+   "stock_days_with_event_in_label_window": 40,
+   "stock_days_with_event_on_entry_day": 2
+  }
+ },
+ "universe_stock_days": 1237286,
+ "ic20_excluding_risky_adjustment_labels": {
+  "rows_dropped": 150,
+  "lgbm": 0.07178927213018883,
+  "ridge": 0.0737020321153632
+ },
+ "ic20_excluding_any_adjustment_labels": {
+  "rows_dropped": 4053,
+  "lgbm": 0.07210138899753167,
+  "ridge": 0.0737908279285079
+ }
+}
