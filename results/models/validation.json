@@ -1,0 +1,154 @@
+{
+  "score_coverage": {
+    "score_lgbm_20": 1.0,
+    "score_ridge_20": 1.0,
+    "score_lgbm_5": 1.0,
+    "score_ridge_5": 1.0,
+    "score_lgbm_60": 1.0,
+    "score_ridge_60": 1.0
+  },
+  "rank_input_coverage": {
+    "dev_all": {
+      "r_mom_12_1": 0.98344,
+      "r_rev_1m": 1.0,
+      "r_rev_1w": 1.0,
+      "r_vol_60": 0.99999,
+      "r_max_ret_21": 1.0,
+      "r_illiq_60": 0.99999,
+      "r_adv_60": 0.99999,
+      "r_adv_trend": 0.99947,
+      "r_high_52w": 0.99064,
+      "r_ma_200": 0.99317
+    },
+    "test_years": {
+      "r_mom_12_1": 0.97987,
+      "r_rev_1m": 1.0,
+      "r_rev_1w": 1.0,
+      "r_vol_60": 0.99999,
+      "r_max_ret_21": 1.0,
+      "r_illiq_60": 0.99999,
+      "r_adv_60": 0.99999,
+      "r_adv_trend": 0.99933,
+      "r_high_52w": 0.98867,
+      "r_ma_200": 0.99175
+    },
+    "ridge_fill_share_test": {
+      "r_mom_12_1": 0.02013,
+      "r_rev_1m": 0.0,
+      "r_rev_1w": 0.0,
+      "r_vol_60": 1e-05,
+      "r_max_ret_21": 0.0,
+      "r_illiq_60": 1e-05,
+      "r_adv_60": 1e-05,
+      "r_adv_trend": 0.00067,
+      "r_high_52w": 0.01133,
+      "r_ma_200": 0.00825
+    }
+  },
+  "placebo": {
+    "year": 2019,
+    "best_iteration": 2,
+    "n_pred_unique": 199,
+    "days_with_constant_score": 0,
+    "corr_shuffled_vs_real_target_train": 0.0003198683254737518,
+    "mean_ic": 0.0062360058269462105,
+    "days": 245,
+    "ci": [
+      0.0062360058269462105,
+      -0.013289128342971194,
+      0.02596077586535912
+    ]
+  },
+  "determinism": {
+    "year": 2019,
+    "max_abs_diff_lgbm_20": 0.0
+  },
+  "spot_checks": [
+    {
+      "stock": "RELIANCE",
+      "date": "2019-07-01",
+      "n_universe": 500,
+      "raw_features": {
+        "mom_12_1": 0.3046357594385194,
+        "rev_1m": -0.04579805895972322,
+        "rev_1w": 0.005109340366337811,
+        "vol_60": 0.015707255164862988,
+        "max_ret_21": 0.026497147977352142,
+        "illiq_60": -11.49570224508135,
+        "adv_60": 23.072136178190213,
+        "adv_trend": -0.2128499990034385,
+        "high_52w": 0.9006281653220974,
+        "ma_200": 0.034516319394705786
+      },
+      "hand_ranks": {
+        "mom_12_1": 0.912245,
+        "rev_1m": 0.444,
+        "rev_1w": 0.372,
+        "vol_60": 0.242,
+        "max_ret_21": 0.26,
+        "illiq_60": 0.002,
+        "adv_60": 1.0,
+        "adv_trend": 0.350701,
+        "high_52w": 0.72379,
+        "ma_200": 0.604418
+      },
+      "max_abs_rank_diff_vs_pipeline": 0.0,
+      "nan_pattern_matches": true,
+      "lgbm_20_hand": 0.5071448282032809,
+      "lgbm_20_stored": 0.5071448282032809,
+      "ridge_20_hand": 0.5340271813748382,
+      "ridge_20_stored": 0.5340271813748382
+    },
+    {
+      "stock": "UNITECH",
+      "date": "2017-03-01",
+      "n_universe": 501,
+      "raw_features": {
+        "mom_12_1": 0.21794868816599022,
+        "rev_1m": 0.33684208518580383,
+        "rev_1w": 0.0854700868634295,
+        "vol_60": 0.040171618448303685,
+        "max_ret_21": 0.16521738469600677,
+        "illiq_60": -6.01955522889064,
+        "adv_60": 18.297521972636094,
+        "adv_trend": 1.1068199352405372,
+        "high_52w": 0.7604789957524376,
+        "ma_200": 0.162577791749287
+      },
+      "hand_ranks": {
+        "mom_12_1": 0.449393,
+        "rev_1m": 0.986028,
+        "rev_1w": 0.946108,
+        "vol_60": 0.982036,
+        "max_ret_21": 0.982036,
+        "illiq_60": 0.481038,
+        "adv_60": 0.578842,
+        "adv_trend": 0.958084,
+        "high_52w": 0.112224,
+        "ma_200": 0.741483
+      },
+      "max_abs_rank_diff_vs_pipeline": 0.0,
+      "nan_pattern_matches": true,
+      "lgbm_20_hand": 0.4127919410098822,
+      "lgbm_20_stored": 0.4127919410098822,
+      "ridge_20_hand": 0.4396860338906289,
+      "ridge_20_stored": 0.4396860338906289
+    }
+  ],
+  "ic_recompute": {
+    "date": "2019-07-01",
+    "n": 500,
+    "scipy_spearman": 0.3570026466159287,
+    "daily_ic": 0.3570026466159287
+  },
+  "universe_check": {
+    "stock": "UNITECH",
+    "membership_end": "2018-09-28",
+    "traded_sessions_after_exit_through_2023": 1300,
+    "last_trade_date": "2026-11-30",
+    "scored_rows_2016_on": 679,
+    "first_scored": "2016-01-01",
+    "last_scored": "2018-09-27",
+    "scored_rows_after_exit": 0
+  }
+}

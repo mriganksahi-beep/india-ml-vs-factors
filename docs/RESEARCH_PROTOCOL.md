@@ -43,7 +43,8 @@ The repo does a few things and does them properly. A clean "no" is a valid answe
 
 **Walk-forward.**
 - Each test year is predicted by a model trained on earlier years only.
-- Early stopping and tuning use a validation block that also ends before the test year, with a purge gap of 20 sessions between them.
+- Early stopping and tuning use a validation block that also ends before the test year. Training labels must end before validation starts, and validation labels before the test year (a purge of h+1 sessions).
+- Recorded deviation (7 Dec 2026): the protocol first said "a purge gap of 20 sessions". The implemented purge is h+1 sessions (6 / 21 / 61). That is the no-overlap condition, and it is at least 20 for the headline horizon; for 5d it is 6.
 - Never tune on the test window.
 
 **Shared code only.**
